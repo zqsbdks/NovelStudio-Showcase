@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d111a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="墨境工坊" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>墨境工坊 · Novel Studio</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=20270101d" />
+  <link rel="stylesheet" href="/liquid-glass-theme.css?v=20270101e" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧悬浮 VisionOS 空间导航轨 -->
+    <aside id="spatialNavRail" class="spatial-rail" aria-label="メインナビゲーション">
+      <button id="railBrandOrb" type="button" class="rail-brand-orb" title="墨境工坊 · 返回创作中枢">墨</button>
+
+      <nav class="module-tabs spatial-rail-nav" aria-label="機能モジュール">
+        <button type="button" class="module-tab tab-local active" data-module="studio-hub" title="创作中枢 · 展示总览">
+          <span class="rail-ic">✦</span><span class="rail-lb">总览</span>
+        </button>
+        <button type="button" class="module-tab tab-local" data-module="novel" title="沉浸式小说写作台">
+          <span class="rail-ic">✍️</span><span class="rail-lb">写作</span>
+        </button>
+        <button type="button" class="module-tab tab-local" data-module="local-image" title="多模态生图工坊">
+          <span class="rail-ic">🎨</span><span class="rail-lb">生图</span>
+        </button>
+        <button type="button" class="module-tab tab-local" data-module="local-video" title="音画视频实验室">
+          <span class="rail-ic">🎬</span><span class="rail-lb">视频</span>
+        </button>
+        <button type="button" class="module-tab tab-local" data-module="rpg" title="互动叙事 RPG 剧场">
+          <span class="rail-ic">🎮</span><span class="rail-lb">RPG</span>
+        </button>
+        <button type="button" class="module-tab tab-local" data-module="library" title="媒体资料库">
+          <span class="rail-ic">📚</span><span class="rail-lb">资料</span>
+        </button>
+      </nav>
+
+      <div class="rail-utils">
+        <button id="toggleLangBtn" type="button" class="rail-util-btn" title="言語切替（日本語 / 中文）">
+          <span class="tb-ic" style="font-size:12px;font-weight:800;">JA</span><span class="tb-lb">言語</span>
+        </button>
+        <button id="openCmdPaletteBtn" type="button" class="rail-util-btn" title="打开全站快捷指令 (Ctrl+K)">
+          <span class="tb-ic">⌘</span><span class="tb-lb">指令</span>
+        </button>
+        <button id="openBookAssistantBtn" type="button" class="btn btn-secondary btn-sm topbar-compact-btn" title="随身问答助手：查人物出场章节、剧情回顾、或墨境工坊设置指引">
+          <span class="tb-ic">💬</span><span class="tb-lb">问答</span>
+        </button>
+        <button id="toggleFxBtn" type="button" class="btn btn-secondary btn-sm topbar-compact-btn is-fx-on" aria-pressed="true" title="当前已开启 WebGL2 液体玻璃与 3D 粒子（点击切到极简模式）">
+          <span class="tb-ic">✨</span><span class="tb-lb">特效</span>
+        </button>
+        <button id="toggleThemeBtn" type="button" class="btn btn-secondary btn-sm topbar-compact-btn" title="切换亮色 / 暗色主题">
+          <span class="tb-ic">☀️</span><span class="tb-lb">亮色</span>
+        </button>
+        <button id="taskDrawerBtn" type="button" class="btn btn-secondary btn-sm" title="查看任务进度">
+          📋 <span id="taskSidebarBadge" class="task-sb-badge">0</span>
+        </button>
+        <div class="more-menu">
+          <button id="moreMenuBtn" type="button" class="btn btn-ghost btn-sm" aria-haspopup="true" aria-expanded="false" title="更多设置与工具">⋯</button>
+          <div id="moreMenuPanel" class="more-menu-panel hidden" role="menu">
+            <button id="openMobileConnectBtn" class="more-item pc-only-btn" title="手机扫码访问同一套墨境工坊（实时同步）">📱 手机端扫码连接</button>
+            <div class="more-sep pc-only-btn"></div>
+            <button id="openSettingsBtn" class="more-item">⚙ 模型设置</button>
+            <button id="openQuotaBtn" class="more-item" title="Colab 算力余额、AI Studio 抵扣金与 Flow 积分">📊 额度 <span id="quotaBtnBadge" class="colab-badge">--</span></button>
+            <button id="openDriveSyncBtn" class="more-item" title="挂载 20T Google Drive 并提前下载全部模型">💾 网盘模型库 <span id="driveSyncBadge" class="colab-badge hidden">下载中</span></button>
+            <button id="notifyToggleBtn" class="more-item" title="左键开关，右键测试提醒">🔔 完成提醒</button>
+            <div class="more-sep"></div>
+            <button id="exportTxtBtn" class="more-item">导出本书 .txt</button>
+            <button id="exportMdBtn" class="more-item">导出本书 .md</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧空间主舞台 -->
+    <div class="spatial-stage">
+      <!-- 顶部居中悬浮灵动岛指挥舱 -->
+      <header id="vramStatusStrip" class="topbar dynamic-island vram-status-strip studio-command-ribbon" aria-label="全局模型与画风指挥舱">
+        <div id="globalEngineBar" class="engine-bar engine-bar-inline" aria-label="当前使用模型状态栏">
+          <div class="engine-slot engine-slot-llm">
+            <span class="engine-slot-label">✍️</span>
+            <div id="modelSwitcher" class="model-switcher">
+              <button id="connStatusBtn" type="button" class="conn-pill" aria-haspopup="listbox" aria-expanded="false" title="点击切换当前写作模型">
+                <span class="status-dot" id="connDot"></span>
+                <span id="connSourceTag" class="engine-source-tag">模型</span>
+                <span id="connLabel">未配置模型</span>
+                <span class="conn-caret">▾</span>
+              </button>
+              <div id="modelDropdown" class="model-dropdown hidden" role="listbox" aria-label="切换写作模型"></div>
+            </div>
+            <button id="loadLlmToGpuBtn" type="button" class="btn btn-primary btn-xs engine-load-btn" title="立即将当前写作模型载入显卡显存">⚡ 载入</button>
+          </div>
+
+          <div id="globalImageModelPill" class="engine-slot engine-slot-img">
+            <span class="engine-slot-label">🎨</span>
+            <select id="globalImageModelSelect" class="engine-img-select" aria-label="选择生图模型"></select>
+            <button id="loadImgToGpuBtn" type="button" class="btn btn-secondary btn-xs engine-load-btn" title="立即将当前生图模型载入云端显卡显存">⚡ 载入</button>
+          </div>
+
+          <button id="cancelCloudLoadBtn" type="button" class="btn btn-danger btn-xs engine-cancel-btn hidden" title="立即终止当前云端模型下载/载入（不关机）">⏹ 终止</button>
+        </div>
+
+        <div id="globalArtStyleSlot" class="engine-slot engine-slot-style" title="全站唯一画风总开关：所有页面的生图、本章画面、人物立绘、随机角色灵感和扩写词均统一按此画风生成">
+          <span class="engine-slot-label">🎨</span>
+          <select id="globalArtStyleSelect" class="engine-style-select" aria-label="选择全站统一画风"></select>
+          <input id="globalArtStyleCustomInput" type="text" class="engine-style-custom-input hidden" placeholder="输入画风（如：水墨国画）" aria-label="自定义全局画风" />
+        </div>
+
+        <button id="globalGpuStatusPill" type="button" class="engine-slot engine-slot-gpu gpu-idle" title="查看云端显卡显存常驻模型（点击打开云端显卡控制台）">
+          <span id="globalGpuStatusLabel" class="engine-slot-val">⚪ 显卡未开机</span>
+        </button>
+
+        <button id="openColabBtn" class="btn btn-accent btn-sm island-colab-btn" title="开关 Colab 云端显卡">
+          ☁️ <span id="colabBtnBadge" class="colab-badge">未开机</span>
+        </button>
+        <button id="mobileHeaderToggleBtn" type="button" class="btn btn-secondary btn-sm mobile-only-btn" title="展开/收起模型与快捷工具">⚙️</button>
+      </header>
+
+      <!-- 主体布局：各功能工作区 + 任务抽屉 -->
+      <div class="app-body">
+      <aside id="globalTaskSidebar" class="task-sidebar collapsed" aria-label="任务进度">
+        <div class="task-sb-head">
+          <div class="task-sb-title-row">
+            <span class="task-sb-title">📋 任务进度</span>
+          </div>
+          <div class="task-sb-head-btns">
+            <button id="clearTaskHistoryBtn" type="button" class="btn btn-ghost btn-xs" title="清空已完成/失败任务记录">🗑 清空记录</button>
+            <button id="toggleTaskSidebarBtn" type="button" class="btn btn-ghost btn-xs" title="关闭">✕</button>
+          </div>
+        </div>
+        <div id="taskSidebarList" class="task-sb-body"></div>
+      </aside>
+
+      <div class="app-main">
+        <!-- 模块零：默认空间创作中枢（面试展示总览） -->
+        <section id="moduleStudioHub" class="studio-hub-view active" aria-label="墨境工坊创作中枢"></section>
+
+        <!-- 模块一：小说创作（含 长篇连载 / 随意写 双模式切换） -->
+        <div id="moduleNovelWrapper" class="novel-container">
+      <div class="novel-subbar">
+        <div class="novel-subtabs" role="tablist" aria-label="写作工作区">
+          <button type="button" class="novel-subtab active" data-novel-sub="serial">✍️ 正文写作</button>
+          <button id="novelSubCharsBtn" type="button" class="novel-subtab" data-novel-sub="characters">👤 人物档案</button>
+          <button id="novelSubBibleBtn" type="button" class="novel-subtab" data-novel-sub="bible">📖 大纲与伏笔</button>
+          <button type="button" class="novel-subtab hidden" data-novel-sub="free" aria-hidden="true">⚡ 随意写</button>
+        </div>
+        <div id="novelSubbarBibleActions" class="novel-subbar-actions hidden">
+          <span id="charBibleHeaderActions" class="char-bible-header-actions" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button id="addCharacterBtn" class="btn btn-primary btn-xs">+ 添加人物</button>
+          </span>
+          <button id="toggleBibleExpandBtn" type="button" class="btn btn-secondary btn-xs hidden" aria-hidden="true">⛶ 宽屏查看</button>
+          <button id="viewInitialStateBtn" type="button" class="btn btn-secondary btn-xs" title="查看本书锁定的初始状态存档（平时改设定不会变动），支持一键回退或手动覆盖更新">⏮ 初始状态</button>
+          <button id="aiGenerateBibleBtn" type="button" class="btn btn-primary btn-xs" title="说一句话或根据已有章节，让 AI 一键生成大纲、世界观、文风、人物卡与伏笔">✨ AI 一键生成</button>
+          <span class="bible-tip hidden" aria-hidden="true">自动注入</span>
+        </div>
+      </div>
+
+      <!-- 子视图 A：长篇连载工作台（默认清爽双栏，可一键切全屏人物档案/大纲） -->
+      <main id="moduleNovel" class="workspace active" data-view-mode="serial">
+      <!-- 左栏：书籍与章节列表 -->
+      <aside class="sidebar-left panel">
+        <div class="panel-header">
+          <span class="panel-title">作品与章节</span>
+          <div class="header-actions">
+            <button id="newBookBtn" class="btn btn-primary btn-xs">+ 新建小说</button>
+            <button id="bookBackupBtn" class="btn btn-secondary btn-xs" title="整书连图一键备份/导入 & 每日自动快照">📦 备份</button>
+            <button id="deleteBookBtn" class="btn btn-danger-ghost btn-xs" title="删除当前作品">🗑 删书</button>
+          </div>
+        </div>
+
+        <div class="book-selector-wrap">
+          <select id="bookSelect" class="select-input" aria-label="选择小说"></select>
+          <div class="book-meta-row">
+            <span id="bookTotalWords">总计 0 字</span>
+            <span id="bookChapterCount">0 章</span>
+          </div>
+        </div>
+
+        <div class="chapter-list-header">
+          <span>章节目录</span>
+          <div class="header-actions">
+            <button id="aiPlanChaptersBtn" type="button" class="btn btn-primary btn-xs" title="选择总章节数，让 AI 自动生成每章标题与一句话简介并批量建章">📋 AI 规划章纲</button>
+            <button id="newChapterBtn" class="btn btn-secondary btn-xs">+ 新建章节</button>
+          </div>
+        </div>
+
+        <div id="chapterList" class="chapter-list"></div>
+        <div class="chapter-trash-bar">
+          <button id="chapterTrashBtn" type="button" class="btn btn-ghost btn-xs chapter-trash-btn" title="查看并找回已删除的章节">🗑 章节回收站</button>
+        </div>
+      </aside>
+
+      <!-- 中栏：沉浸式正文编辑器 + AI 创作控制台 -->
+      <section class="editor-center panel">
+        <div class="editor-header">
+          <div class="editor-header-top">
+            <input
+              id="chapterTitleInput"
+              type="text"
+              class="chapter-title-input"
+              placeholder="输入章节标题（例如：第1章 雨夜问剑）"
+            />
+            <div class="editor-status-group">
+              <span id="chapterStyleBadge" class="chapter-style-badge hidden" title=""></span>
+              <span id="chapterWordCount" class="meta-badge">0 字</span>
+              <button id="mobileQuickReadBtn" type="button" class="btn btn-primary btn-xs mobile-quick-read-btn" title="进入沉浸阅读模式">📖 阅读</button>
+              <span id="saveStatus" class="save-badge">已就绪</span>
+              <button id="readingHeatPill" type="button" class="reading-heat-pill hidden" title="点击跳转到下一处冲突/高潮段落">❄️ 平稳</button>
+              <div id="chapterAuditBar" class="chapter-audit-inline hidden">
+                <button id="chapterAuditToggleBtn" type="button" class="chapter-audit-summary">
+                  <span id="chapterAuditBadge">✅ 检查通过</span>
+                  <span id="chapterAuditChevron" class="audit-chevron">▾</span>
+                </button>
+                <button id="recheckChapterAuditBtn" type="button" class="btn btn-ghost btn-xs" title="重新运行本地规则检查（0秒）">🔍</button>
+              </div>
+            </div>
+          </div>
+          <div class="editor-toolbar-row">
+            <div class="editor-toolbar-left">
+              <label class="editor-heat-select-wrap" title="选择本章节奏档位（刷新自动记住）">
+                <span class="editor-tool-lbl">🎚️</span>
+                <select id="chapterHeatModeSelect" class="select-input editor-heat-select" aria-label="本章节奏档位">
+                  <option value="auto">🤖 自动</option>
+                  <option value="daily">🌿 日常铺垫</option>
+                                    <option value="suspense">🎭 悬疑张力</option>
+                  <option value="climax_build">⚡ 冲突升温</option>
+                  <option value="cinematic">🎬 电影细写</option>
+                </select>
+              </label>
+              <button type="button" id="grokStyleToggleBtn" class="heat-pill grok-style-pill" data-grok-style="toggle" title="电影分镜风：高密度单幕推进、短句定格与鲜活潜台词对白（可叠加任意节奏档位）">🎬 电影分镜风</button>
+              <label class="word-target-pill" title="留空则不限字数，由模型根据剧情弹性发挥；填写具体数字则按目标字数生成">
+                <span>字数</span>
+                <input id="chapterTargetWordsInput" type="number" min="300" max="15000" step="100" value="" placeholder="不限" class="word-target-input" />
+                <span>字</span>
+              </label>
+            </div>
+            <div class="editor-toolbar-right">
+              <button id="polishBtn" class="btn btn-secondary btn-xs" title="润色当前正文">🪄 润色</button>
+              <button id="extractMemoryBtn" class="btn btn-secondary btn-xs" title="写完一章后点一下，自动生成梗概并更新人物卡">🧠 提取记忆</button>
+              <button id="chapterMediaPromptsBtn" class="btn btn-secondary btn-xs" title="打开本章画面工作台：AI 选场景、一键生图/生视频、实时查看生成状态与成品">🎬 本章画面</button>
+              <button id="undoMemoryExtractBtn" type="button" class="btn btn-ghost btn-xs hidden" title="一键回滚上一次 AI 记忆提取对人物卡、伏笔与章纲的改动">↩ 撤销记忆</button>
+              <button id="previewContextBtn" class="btn btn-ghost btn-xs" title="查看会发给模型的记忆上下文">👁 记忆</button>
+              <span class="editor-tool-sep" aria-hidden="true"></span>
+              <span id="headerReadingControls" class="header-reading-controls">
+                <span class="editor-font-stepper" title="调整正文/阅读字号">
+                  <button id="readingFontDecBtn" type="button" class="editor-font-btn" title="缩小字号">A-</button>
+                  <span id="readingFontSizeLbl" class="editor-font-val">18px</span>
+                  <button id="readingFontIncBtn" type="button" class="editor-font-btn" title="放大字号">A+</button>
+                </span>
+                <button id="focusWritingBtn" type="button" class="btn btn-ghost btn-xs pc-only-btn" title="专注写作模式：一键隐藏章节栏与子标签栏（快捷键 Alt+F）">🎯 专注</button>
+                <button id="readingFullscreenBtn" type="button" class="btn btn-primary btn-xs" title="一键全屏沉浸阅读（Esc 退出，←/→ 切换上下章）">⛶ 全屏阅读</button>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div id="editorChapterQuickNav" class="chapter-quick-nav">
+          <button id="editorPrevChapterBtn" type="button" class="btn btn-secondary btn-xs cqn-btn" title="切换到上一章">◀ 上一章</button>
+          <select id="editorChapterJumpSelect" class="select-input cqn-select" aria-label="快速切换章节"></select>
+          <button id="editorNextChapterBtn" type="button" class="btn btn-primary btn-xs cqn-btn" title="切换到下一章">下一章 ▶</button>
+        </div>
+        <div id="chapterAuditList" class="chapter-audit-list hidden"></div>
+        <div id="chapterFixDiffBar" class="chapter-fix-diff-bar hidden"></div>
+
+        <div class="editor-body-wrap">
+          <div id="selectionAiBar" class="selection-ai-bar hidden" role="toolbar" aria-label="划词局部改写工具栏">
+            <span id="selectionAiMeta" class="selection-ai-meta">已选 0 字</span>
+            <div class="selection-ai-actions">
+              <button type="button" class="btn btn-secondary btn-xs" data-sel-action="expand" title="放大当前选中片段的感官、动作与画面细节">✨ 扩写细节</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-sel-action="rewrite" title="保留剧情走向，重写选中片段的文笔与节奏">🔄 局部重写</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-sel-action="dialogue" title="打磨选中片段的人物对白、潜台词与语气">💬 精修对话</button>
+              <input id="selectionAiCustomInput" type="text" class="selection-ai-input" placeholder="自定义要求（如：加一点紧张感）" maxlength="120" />
+              <button type="button" id="selectionAiCustomBtn" class="btn btn-primary btn-xs" title="按自定义要求改写选中片段">执行</button>
+              <button type="button" id="selectionAiStopBtn" class="btn btn-danger btn-xs hidden" title="停止当前改写">⏹ 停止</button>
+              <button type="button" id="selectionAiUndoBtn" class="btn btn-ghost btn-xs hidden" title="一键恢复上次局部改写前的原文">↩ 撤销改写</button>
+              <button type="button" id="selectionAiCloseBtn" class="btn btn-ghost btn-xs" title="收起浮条">✕</button>
+            </div>
+          </div>
+          <textarea
+            id="chapterContentInput"
+            class="chapter-textarea"
+            placeholder="在这里直接写作，或在下方输入本章剧情指令，让云端 96G 大模型为你续写..."
+            spellcheck="false"
+          ></textarea>
+          <div id="chapterReadingWrap" class="chapter-reading-wrap hidden" data-rtheme="dark">
+            <div class="reading-toolbar">
+              <div class="reading-toolbar-left">
+                <span id="fsReadChapterTitle" class="fs-read-chapter-title"></span>
+              </div>
+              <div class="reading-toolbar-actions">
+                <span id="fsReadProgressPct" class="fs-read-progress-pct">0%</span>
+                <button id="fsSettingsToggleBtn" type="button" class="btn btn-ghost btn-xs fs-toolbar-btn" title="阅读设置（字号/行距/护眼主题）">Aa 设置</button>
+                <button id="fsTopExitBtn" type="button" class="btn btn-ghost btn-xs fs-toolbar-btn" title="退出阅读返回编辑">✕ 返回</button>
+              </div>
+            </div>
+            <div class="reading-progress-track">
+              <div id="readingProgressBar" class="reading-progress-bar"></div>
+              <div id="readingHeatTicks" class="reading-heat-ticks"></div>
+            </div>
+            <div id="readingStageShell" class="reading-stage-shell stage-hidden">
+              <aside id="readingStageLeft" class="reading-stage-side is-left hidden" aria-hidden="true"></aside>
+              <div id="chapterReadingView" class="chapter-reading-view"></div>
+              <aside id="readingStageRight" class="reading-stage-side is-right hidden" aria-hidden="true"></aside>
+            </div>
+            <div id="readingCharPopover" class="reading-char-popover hidden"></div>
+            <div id="fsReaderSettingsBar" class="fs-reader-settings-bar hidden" role="region" aria-label="阅读排版与护眼设置">
+              <div class="fs-setting-row">
+                <span class="fs-setting-lbl">字号</span>
+                <div class="fs-setting-group">
+                  <button id="fsFontDecBtn" type="button" class="fs-chip-btn" aria-label="缩小字号">A-</button>
+                  <span id="fsFontSizeVal" class="fs-setting-val">18px</span>
+                  <button id="fsFontIncBtn" type="button" class="fs-chip-btn" aria-label="放大字号">A+</button>
+                </div>
+                <span class="fs-setting-lbl">行距</span>
+                <div class="fs-setting-group" id="fsLineHeightGroup">
+                  <button type="button" class="fs-chip-btn" data-lh="1.65">紧</button>
+                  <button type="button" class="fs-chip-btn active" data-lh="1.9">中</button>
+                  <button type="button" class="fs-chip-btn" data-lh="2.2">宽</button>
+                </div>
+              </div>
+              <div class="fs-setting-row">
+                <span class="fs-setting-lbl">主题</span>
+                <div class="fs-theme-group" id="fsThemeGroup">
+                  <button type="button" class="fs-theme-btn active" data-rtheme="dark">夜间黑</button>
+                  <button type="button" class="fs-theme-btn" data-rtheme="sepia">羊皮纸</button>
+                  <button type="button" class="fs-theme-btn" data-rtheme="green">豆沙绿</button>
+                  <button type="button" class="fs-theme-btn" data-rtheme="light">纯净白</button>
+                </div>
+              </div>
+            </div>
+            <div id="readingFsNavBar" class="reading-fs-nav-bar">
+              <button id="fsPrevChapterBtn" type="button" class="btn btn-secondary btn-sm" title="上一章 (快捷键 ←)">◀ 上一章</button>
+              <select id="fsChapterJumpSelect" class="select-input select-inline fs-chapter-jump-select" aria-label="快速切换章节"></select>
+              <button id="fsNextChapterBtn" type="button" class="btn btn-primary btn-sm" title="下一章 (快捷键 →)">下一章 ▶</button>
+              <button id="fsExitBtn" type="button" class="btn btn-ghost btn-sm" title="退出全屏阅读 (快捷键 Esc)">✕ 退出全屏</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可折叠的模型思考过程 -->
+        <details id="thinkingPanel" class="thinking-panel hidden">
+          <summary>
+            <span>💭 模型思考过程（与正文自动隔离，不会混入章节文件）</span>
+            <button id="clearThinkingBtn" type="button" class="btn btn-ghost btn-xs">清空</button>
+          </summary>
+          <pre id="thinkingOutput" class="thinking-output"></pre>
+        </details>
+
+        <!-- 底部 AI 创作栏 -->
+        <div class="ai-bar">
+          <div id="autoSuggestPanel" class="auto-suggest-panel hidden" aria-live="polite">
+            <div class="auto-suggest-head">
+              <button id="toggleAutoSuggestBtn" type="button" class="auto-suggest-toggle-title">
+                <span class="auto-suggest-title">💡 下章剧情建议 <span id="autoSuggestStatus" class="pane-hint">（点击展开查看）</span></span>
+              </button>
+              <div class="auto-suggest-actions">
+                <button id="refreshAutoSuggestBtn" type="button" class="btn btn-ghost btn-xs">🔄 换一批</button>
+                <button id="closeAutoSuggestBtn" type="button" class="btn btn-ghost btn-xs">▾ 展开</button>
+              </div>
+            </div>
+            <div id="autoSuggestList" class="auto-suggest-grid hidden"></div>
+          </div>
+          <div class="ai-prompt-row">
+            <textarea
+              id="aiInstructionInput"
+              class="ai-instruction-input"
+              rows="2"
+              placeholder="输入本章剧情指令或细纲（例如：林渊用半块黑玉震慑执事后踏入外门，途中暗中观察到有人监视自己）"
+            ></textarea>
+            <div class="ai-composer-btns">
+              <button id="generateBtn" type="button" class="btn btn-primary ai-gen-btn">✨ 生成本章</button>
+              <button id="regenerateChapterBtn" type="button" class="btn btn-secondary ai-regen-btn" title="清空当前章正文并按上方提示词/原提示词重新生成（后续章节自动移入回收站并回退档案）">🔄 重写</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右栏：小说圣经（防失忆记忆系统） -->
+      <aside class="sidebar-right panel">
+        <div class="panel-header sidebar-right-header">
+          <span class="panel-title">小说圣经 · 防失忆记忆库</span>
+        </div>
+
+        <div class="bible-tabs" role="tablist">
+          <button class="bible-tab active" data-bible="outline">设定大纲</button>
+          <button class="bible-tab" data-bible="characters">人物卡</button>
+          <button class="bible-tab" data-bible="foreshadowing">伏笔表</button>
+          <button class="bible-tab" data-bible="summaries">章节梗概</button>
+        </div>
+
+        <!-- Tab 1: 设定大纲 -->
+        <div id="bibleOutline" class="bible-pane active">
+          <div class="form-group">
+            <label for="bookTitleInput">书名</label>
+            <input id="bookTitleInput" type="text" class="text-input" />
+          </div>
+          <div class="form-group">
+            <label for="bookGenreInput">题材标签</label>
+            <input id="bookGenreInput" type="text" class="text-input" placeholder="例如：东方玄幻 / 都市悬疑 / 科幻" />
+          </div>
+          <div class="form-group">
+            <label for="bookOutlineInput">故事背景</label>
+            <textarea id="bookOutlineInput" class="textarea-input" rows="5" placeholder="故事发生的时代、开局处境、人物初始关系与整体基调..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="bookWorldviewInput">世界观与核心规则</label>
+            <textarea id="bookWorldviewInput" class="textarea-input" rows="5" placeholder="境界体系、势力分布、重要规则..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="bookStyleInput">文风与禁忌要求</label>
+            <textarea id="bookStyleInput" class="textarea-input" rows="3" placeholder="例如：节奏紧凑、多动作描写、禁止说教腔..."></textarea>
+          </div>
+        </div>
+
+        <!-- Tab 2: 人物卡 -->
+        <div id="bibleCharacters" class="bible-pane">
+          <div id="charactersList" class="cards-list"></div>
+        </div>
+
+        <!-- Tab 3: 伏笔表 -->
+        <div id="bibleForeshadowing" class="bible-pane">
+          <div class="pane-toolbar">
+            <span class="pane-hint">“未回收”伏笔会持续提醒模型，避免写到后期忘掉</span>
+            <button id="addForeshadowBtn" class="btn btn-primary btn-xs">+ 添加伏笔</button>
+          </div>
+          <div id="foreshadowList" class="cards-list"></div>
+        </div>
+
+        <!-- Tab 4: 章节梗概 -->
+        <div id="bibleSummaries" class="bible-pane">
+          <div class="pane-toolbar">
+            <span class="pane-hint">写完一章点「自动提取本章记忆」即可自动生成，每章约 200 字，100 章也不占多少上下文</span>
+          </div>
+          <div id="summariesList" class="cards-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 模块：随意写（纯净自由创作，无大纲无人物卡） -->
+    <main id="moduleFree" class="free-workspace">
+      <section class="panel free-panel">
+        <div class="editor-header">
+          <div class="free-title-group">
+            <span class="panel-title" style="font-size:15px;">✍️ 自由随笔 · 随意写</span>
+            <span class="bible-tip">无背景 · 无人物卡 · 纯净直出</span>
+          </div>
+          <div class="editor-status-group">
+            <span id="freeWordCount" class="meta-badge">0 字</span>
+            <button id="voiceFreeBodyBtn" type="button" class="btn btn-secondary btn-xs voice-btn" data-voice-target="freeContentInput" data-voice-name="随笔正文" title="语音听写到随笔正文（快捷键 Alt+V）">🎤 听写正文</button>
+            <button id="freeCopyBtn" class="btn btn-secondary btn-xs">复制全文</button>
+            <button id="freeDownloadBtn" class="btn btn-secondary btn-xs">下载 .txt</button>
+            <button id="freeToBookBtn" class="btn btn-accent btn-xs" title="把这篇随笔转存成小说创作里的新书第一章">转存为新小说</button>
+            <button id="freeClearBtn" class="btn btn-danger-ghost btn-xs">清空</button>
+          </div>
+        </div>
+
+        <div class="editor-body-wrap">
+          <textarea
+            id="freeContentInput"
+            class="chapter-textarea"
+            placeholder="这里没有任何小说设定、大纲或人物卡限制——想写段子、短篇脑洞、对白练习、文案还是随便测试开源创作模型，直接输入开写即可（自动保存在本机浏览器）..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <details id="freeThinkingPanel" class="thinking-panel hidden">
+          <summary>
+            <span>💭 模型思考过程（与正文自动隔离）</span>
+            <button id="freeClearThinkingBtn" type="button" class="btn btn-ghost btn-xs">清空</button>
+          </summary>
+          <pre id="freeThinkingOutput" class="thinking-output"></pre>
+        </details>
+
+        <div class="ai-bar">
+          <div class="ai-prompt-row">
+            <textarea
+              id="freeInstructionInput"
+              class="ai-instruction-input"
+              rows="2"
+              placeholder="随便输入你的任何创作要求、点子或续写提示（不附带任何小说圣经设定）..."
+            ></textarea>
+          </div>
+          <div class="ai-actions-row">
+            <div class="ai-primary-btns">
+              <button id="freeGenerateBtn" class="btn btn-primary">✨ 自由生成 / 续写</button>
+              <button id="freePolishBtn" class="btn btn-secondary">🪄 润色选中 / 末段</button>
+              <button id="voiceFreePromptBtn" type="button" class="btn btn-secondary voice-btn" data-voice-target="freeInstructionInput" data-voice-name="随意写指令" title="语音输入创作要求（快捷键 Alt+V）">🎤 语音输入</button>
+            </div>
+            <label class="checkbox-label">
+              <input id="freeIncludeContextInput" type="checkbox" checked />
+              <span>附带上方已写正文继续写（取消勾选则每次全新生成）</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <!-- 模块：互动 RPG（沉浸式文字互动剧场 + 角色卡导入） -->
+    <section id="moduleRpg" class="placeholder-view rpg-workspace"></section>
+
+    <!-- 模块：本地/Colab 开源生图 -->
+    <section id="moduleLocalImage" class="placeholder-view media-workspace"></section>
+    <section id="moduleLocalVideo" class="placeholder-view media-workspace"></section>
+
+    <!-- 模块：资料库（以往生成的图片） -->
+    <section id="moduleLibrary" class="placeholder-view media-workspace"></section>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight 快捷指令面板 (Ctrl+K) -->
+  <div id="cmdPaletteModal" class="cmd-palette-backdrop hidden" role="dialog" aria-modal="true" aria-label="快捷指令面板">
+    <div class="cmd-palette-card">
+      <div class="cmd-palette-head">
+        <span class="cmd-palette-ic">⌘</span>
+        <input id="cmdPaletteInput" type="text" class="cmd-palette-input" placeholder="输入指令、页面、画风或着色器配色…" autocomplete="off" />
+        <span class="cmd-kbd">ESC</span>
+      </div>
+      <div id="cmdPaletteList" class="cmd-palette-list"></div>
+    </div>
+  </div>
+
+  <!-- 模型设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">模型连接与写作参数设置</h3>
+        <button id="closeSettingsBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="settingsActiveModelCard" class="settings-model-specs"></div>
+        <div class="settings-section">
+          <div class="section-head">
+            <h4>1. 接口配置切换（可随时在 Colab 96G 与 Gemini Ultra 间切换）</h4>
+            <div class="profile-actions">
+              <select id="profileSelect" class="select-input select-inline"></select>
+              <button id="addProfileBtn" type="button" class="btn btn-secondary btn-xs">+ 新增预设</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="profileNameInput">配置名称</label>
+              <input id="profileNameInput" type="text" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="profileBaseUrlInput">API 接口地址（Base URL）</label>
+              <input id="profileBaseUrlInput" type="text" class="text-input" placeholder="例如：https://xxxx.trycloudflare.com/v1" />
+              <span class="field-hint">Colab 填输出地址末尾带 <code>/v1</code>；Gemini 填 <code>https://generativelanguage.googleapis.com/v1beta/openai</code></span>
+            </div>
+            <div class="form-group">
+              <label for="profileApiKeyInput">API 密钥（API Key）</label>
+              <input id="profileApiKeyInput" type="password" class="text-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="API Key（任意 / ローカル利用時は空欄可）" />
+            </div>
+            <div class="form-group">
+              <label for="profileModelInput">模型名称（Model ID）</label>
+              <div class="model-input-row">
+                <input id="profileModelInput" type="text" class="text-input" placeholder="点右侧“测试连接”可自动填入" />
+                <select id="fetchedModelsSelect" class="select-input hidden"></select>
+              </div>
+              <div id="geminiQuickHelper" class="gemini-quick-helper hidden"></div>
+            </div>
+          </div>
+
+          <div class="test-conn-row">
+            <button id="testConnBtn" type="button" class="btn btn-primary btn-sm">🔌 测试连接并拉取模型</button>
+            <span id="testConnResult" class="test-result-text"></span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4 id="settingsGenSectionTitle">2. 当前模型专属参数</h4>
+          <div class="form-grid form-grid-4">
+            <div class="form-group">
+              <label for="genTempInput">创造力 (Temperature)</label>
+              <input id="genTempInput" type="number" step="0.05" min="0" max="2" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="genTopPInput">采样核 (Top-P)</label>
+              <input id="genTopPInput" type="number" step="0.05" min="0.1" max="1" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="genMaxTokensInput">单次最大输出 Token</label>
+              <input id="genMaxTokensInput" type="number" step="256" min="256" max="32768" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="genRecentChaptersInput">携带最近几章全文</label>
+              <input id="genRecentChaptersInput" type="number" step="1" min="0" max="10" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="genPresencePenaltyInput">存在惩罚 / 防抄前文 (Presence)</label>
+              <input id="genPresencePenaltyInput" type="number" step="0.05" min="0" max="2" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="genFrequencyPenaltyInput">频率惩罚 / 防词句重复 (Frequency)</label>
+              <input id="genFrequencyPenaltyInput" type="number" step="0.05" min="0" max="2" class="text-input" />
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label for="genCtxSizeInput">上下文长度 (Context Window)</label>
+              <select id="genCtxSizeInput" class="select-input">
+                <option value="0">自动（按模型原生最大）</option>
+                <option value="32768">32K（32,768 tokens）</option>
+                <option value="65536">64K（65,536 tokens）</option>
+                <option value="131072">128K（131,072 tokens）</option>
+                <option value="262144">256K（262,144 tokens）</option>
+                <option value="524288">512K（524,288 tokens）</option>
+                <option value="1048576">1M（1,048,576 tokens）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input id="genEnableThinkingInput" type="checkbox" />
+              <span>允许深度思考模式（关闭后可跳过 Qwen / GLM 思考阶段，出字更快；思考过程会自动收纳在折叠框内，不会写进正文）</span>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input id="genAutoExtractMemoryInput" type="checkbox" />
+              <span>写完本章后自动在后台提取本章记忆（自动更新梗概、人物状态与新出场人物，默认开启）</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="genSystemPromptInput">主笔系统提示词（System Prompt）</label>
+              <button id="resetSystemPromptBtn" type="button" class="btn btn-ghost btn-xs">恢复默认</button>
+            </div>
+            <textarea id="genSystemPromptInput" class="textarea-input" rows="5"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelSettingsBtn" class="btn btn-ghost">取消</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">保存并应用设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用结果/预览/交互弹窗（上下文预览 / 剧情建议 / 润色结果 / 记忆提取确认） -->
+  <div id="helperModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helperModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="helperModalTitle">详情</h3>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="minimizeHelperBtn" type="button" class="btn btn-secondary btn-xs hidden" title="收起到右下角后台运行，继续编辑其他页面">🗕 后台运行</button>
+          <button id="closeHelperBtn" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+      </div>
+      <div id="helperModalBody" class="modal-body"></div>
+      <div id="helperModalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- 云端显卡一键控制台弹窗 -->
+  <div id="colabModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="colabModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="colabModalTitle">☁️ 云端全能显卡控制台（写小说 / 生图共用一张卡 · 互斥防爆显存）</h3>
+        <button id="closeColabBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="colabActiveModelCard" class="settings-model-specs"></div>
+        <div class="settings-section">
+          <div class="section-head">
+            <h4>1. 账号与云端实时状态</h4>
+            <div class="profile-actions">
+              <button id="refreshColabBtn" type="button" class="btn btn-secondary btn-xs">🔄 刷新活跃会话</button>
+              <button id="loginColabBtn" type="button" class="btn btn-primary btn-xs">🔑 登录 / 切换谷歌账号</button>
+            </div>
+          </div>
+
+          <div class="colab-status-grid">
+            <div class="colab-stat-item">
+              <span class="pane-hint">当前状态</span>
+              <strong id="colabStatusText">检查中...</strong>
+            </div>
+            <div class="colab-stat-item">
+              <span class="pane-hint">谷歌账号</span>
+              <strong id="colabEmailText">未知</strong>
+            </div>
+            <div class="colab-stat-item">
+              <span class="pane-hint">云端计费会话</span>
+              <strong id="colabSessionCountText">0 个</strong>
+            </div>
+          </div>
+          <div id="colabUsageText" class="pane-hint"></div>
+          <div id="colabSessionsList" class="pane-hint"></div>
+
+          <!-- 谷歌 OAuth 授权框 -->
+          <div id="colabAuthBox" class="colab-auth-box hidden">
+            <div class="pane-hint" style="color:var(--text-main);">
+              首次使用需完成 1 次谷歌官方授权：先点蓝色按钮打开登录页，登录同意后把网页显示的授权码粘贴到下方即可。
+            </div>
+            <div class="colab-auth-actions">
+              <a id="colabAuthLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🔗 1. 打开谷歌官方登录页</a>
+            </div>
+            <div id="colabAuthCodeRow" class="colab-code-row">
+              <input id="colabAuthCodeInput" type="text" class="text-input" placeholder="2. 粘贴谷歌页面给的授权码 (Authorization Code)..." />
+              <button id="submitColabCodeBtn" type="button" class="btn btn-accent btn-sm">✅ 提交授权码</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4>2. 选择显卡与开源创作模型（启动后会自动填入接口并连上）</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>目标显卡（可多选并发抢卡，先抢到哪张立刻用哪张）</label>
+              <div id="colabGpuPicker" class="gpu-picker-grid">
+                <label class="gpu-chip"><input type="checkbox" value="G4" checked /><span>G4 · 96GB (~8.7 CU/时 · 写小说 / 生图全能推荐)</span></label>
+                <label class="gpu-chip"><input type="checkbox" value="A100" /><span>A100 · 40GB (~9.6 CU/时 · 适合写小说)</span></label>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                <label for="colabConcurrencySelect" style="margin:0;font-size:12px;color:var(--text-muted);white-space:nowrap;">每卡并发路数：</label>
+                <select id="colabConcurrencySelect" class="select-input select-inline" style="flex:1;min-width:190px;">
+                  <option value="1">1 路（单通道死磕）</option>
+                  <option value="2" selected>2 路并发（推荐 · 同卡/多卡先到先得）</option>
+                  <option value="3">3 路并发（极速抢卡 · 总上限 4 路防风控）</option>
+                </select>
+              </div>
+              <span class="field-hint">可单选死磕，也可多选并发抢；先抢到哪张立刻用哪张，其余自动停掉销毁不扣费。</span>
+            </div>
+            <div class="form-group">
+              <label for="colabPresetSelect">开源模型预设</label>
+              <select id="colabPresetSelect" class="select-input">
+                <option value="auto">🤖 自动按显卡选最强开源版（G4→Qwen3.8-177B / A100→Muse-30B）</option>
+                <option value="qwen38-flash-next">👑 Qwen3.8-Flash-Next (177B · 104G · 原生256K · G4 96G 旗舰)</option>
+                <option value="muse-30b-creative">🆕 Muse-30B-Creative-Q8 (27.6G · 128K · 双模并发极速)</option>
+              </select>
+              <div id="colabPresetDetailCard" class="colab-preset-card"></div>
+            </div>
+            <div class="form-group">
+              <label for="colabCtxInput">上下文长度（填 0 自动按显存选最佳）</label>
+              <input id="colabCtxInput" type="number" min="0" step="4096" value="0" class="text-input" />
+            </div>
+            <div class="form-group">
+              <label for="colabKeyInput">连接密钥（API Key）</label>
+              <input id="colabKeyInput" type="text" value="" placeholder="可选自定义 API Key" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="colabCustomInput">自定义 Hugging Face GGUF 模型（可选，留空按上方预设）</label>
+            <input id="colabCustomInput" type="text" class="text-input" placeholder="例如：Qwen/Qwen3-32B-GGUF:Q4_K_M" />
+          </div>
+
+          <label class="checkbox-label" style="margin:6px 0;">
+            <input id="colabMountDriveInput" type="checkbox" />
+            <span>💾 可选：开机挂载 20T 网盘（默认关闭，推荐直接高速下载到云端本地 SSD，免授权更快）</span>
+          </label>
+
+          <div class="colab-btn-bar">
+            <button id="attachColabBtn" type="button" class="btn btn-accent hidden">♻️ 无损重连已有云端显卡</button>
+            <button id="startColabBtn" type="button" class="btn btn-primary">🚀 一键启动并自动连接</button>
+            <button id="stopColabBtn" type="button" class="btn btn-danger">⏹ 关闭云端全能显卡（不影响 20T 网盘下载）</button>
+          </div>
+
+          <div id="colabDriveAuthBox" class="colab-auth-box hidden" style="margin-top:10px;">
+            <div class="pane-hint" style="color:var(--text-main);font-weight:600;">
+              💾 挂载你的 20T Google Drive 需在浏览器点一下「允许」（⚠️ 务必选与 Colab 相同的谷歌账号），完成后点绿色按钮即可直接读取网盘大模型：
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <a id="colabDriveAuthLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🔗 1. 打开谷歌网盘授权页</a>
+              <button id="confirmColabDriveBtn" type="button" class="btn btn-accent btn-sm">✅ 2. 我已点完「允许」，继续开机</button>
+              <button id="skipColabDriveBtn" type="button" class="btn btn-ghost btn-sm">⏭ 本次跳过网盘，直接临时盘启动</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="colabErrorBox" class="colab-error-box hidden"></div>
+
+        <div class="form-group">
+          <label>云端启动与关机实时日志</label>
+          <pre id="colabLogsBox" class="context-pre colab-logs-pre">等待操作...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="closeColabFooterBtn" class="btn btn-secondary">关闭窗口（不影响云端运行）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 剩余额度看板弹窗 -->
+  <div id="quotaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="quotaModalTitle">📊 剩余额度实时看板（本地开源 vs 谷歌官方独立统计）</h3>
+        <button id="closeQuotaBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body" id="quotaModalBody"></div>
+      <div class="modal-footer">
+        <button id="refreshQuotaBtn" type="button" class="btn btn-primary">🔄 刷新 Colab 实时算力</button>
+        <button id="stopAllFromQuotaBtn" type="button" class="btn btn-danger">⏹ 关停全部云端显卡省额度</button>
+        <button id="closeQuotaFooterBtn" type="button" class="btn btn-secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20T 网盘模型库与省电 CPU 提前下载弹窗 -->
+  <div id="driveSyncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="driveSyncModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="driveSyncModalTitle">💾 20T Google Drive 模型缓存库（省电 CPU 提前囤货）</h3>
+        <button id="closeDriveSyncBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="colab-status-grid">
+          <div class="colab-stat-item" style="grid-column: span 3;">
+            <span class="pane-hint">当前同步状态</span>
+            <strong id="driveSyncStatusText">⚪ 就绪（点击下方按钮用省电 CPU 机下载，下完自动关机，不占电脑硬盘与宽带）</strong>
+          </div>
+        </div>
+
+        <div id="driveAuthBox" class="colab-auth-box hidden">
+          <div class="pane-hint" style="color:var(--text-main);font-weight:600;">
+            首次挂载你的 20T Google Drive 需在浏览器点击一次「允许」（⚠️ 请务必选择与登录 Colab 相同的 Google 账号）：
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <a id="driveAuthLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🔗 1. 点此打开谷歌网盘授权页</a>
+            <button id="confirmDriveAuthBtn" type="button" class="btn btn-accent btn-sm">✅ 2. 我已点完「允许」，继续挂载并下载</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;font-weight:600;">勾选要提前存进 20T 网盘的模型（<code>MyDrive/NovelStudioModels/</code>）：<span id="driveSyncedSummary" class="pane-hint" style="font-weight:400;"></span></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="driveSelectUnsyncedBtn" type="button" class="btn btn-accent btn-xs">🔄 只勾未下载/补下</button>
+            <button id="driveSelectRecommendedBtn" type="button" class="btn btn-secondary btn-xs">✨ 推荐满血精选</button>
+            <button id="driveSelectAllBtn" type="button" class="btn btn-secondary btn-xs">☑️ 全选</button>
+            <button id="driveSelectNoneBtn" type="button" class="btn btn-ghost btn-xs">☐ 全不选</button>
+          </div>
+        </div>
+
+        <div id="driveModelsContainer" style="display:flex;flex-direction:column;gap:12px;flex-shrink:0;min-height:200px;max-height:280px;overflow-y:auto;padding-right:4px;"></div>
+
+        <div class="colab-btn-bar">
+          <button id="startDriveSyncBtn" type="button" class="btn btn-primary">⬇️ 用省电 CPU 提前下载到 20T 网盘</button>
+          <button id="stopDriveSyncBtn" type="button" class="btn btn-danger">⏹ 停止下载并关机</button>
+        </div>
+
+        <div id="driveSyncErrorBox" class="colab-error-box hidden"></div>
+
+        <div class="form-group">
+          <label>20T 网盘同步实时日志</label>
+          <pre id="driveSyncLogsBox" class="context-pre colab-logs-pre">等待操作...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="closeDriveSyncFooterBtn" type="button" class="btn btn-secondary">关闭窗口（不影响后台下载）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 语音输入实时状态条 -->
+  <div id="voiceBanner" class="voice-banner hidden" role="status" aria-live="polite">
+    <span class="voice-pulse-dot"></span>
+    <span id="voiceBannerTarget" class="voice-banner-target">正在聆听</span>
+    <span id="voiceInterimText" class="voice-interim-text">请开始说话...</span>
+    <button id="stopVoiceBannerBtn" type="button" class="btn btn-danger btn-xs">⏹ 停止录音</button>
+  </div>
+
+  <!-- 后台运行任务浮窗 -->
+  <div id="bgTaskDock" class="bg-task-dock hidden" aria-live="polite"></div>
+
+  <!-- 手机端章节抽屉半透明遮罩 -->
+  <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- 手机端底部固定主导航（5 个高频主入口，仅窄屏/手机端显示，电脑端完全隐藏） -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="手机端导航">
+    <button type="button" class="mob-nav-btn active" data-mob-tab="write">
+      <span class="mob-nav-ic">✍️</span>
+      <span class="mob-nav-lb">写作</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="chapters">
+      <span class="mob-nav-ic">📚</span>
+      <span class="mob-nav-lb">章节</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="rpg">
+      <span class="mob-nav-ic">🎮</span>
+      <span class="mob-nav-lb">RPG</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="image">
+      <span class="mob-nav-ic">🎨</span>
+      <span class="mob-nav-lb">生图</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="video">
+      <span class="mob-nav-ic">🎬</span>
+      <span class="mob-nav-lb">视频</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="library">
+      <span class="mob-nav-ic">🗂️</span>
+      <span class="mob-nav-lb">资料库</span>
+    </button>
+  </nav>
+
+  <!-- 手机端扫码访问弹窗（支持家里 Wi-Fi 局域网 + 外出 4G/5G 流量隧道） -->
+  <div id="mobileConnectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="手机端连接">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>📱 手机端同步访问（双端 100% 实时同步）</h3>
+        <button id="closeMobileConnectBtn" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;">
+        <div class="mobile-mode-tabs" style="display:flex;gap:8px;width:100%;">
+          <button id="mobConnTabLan" type="button" class="btn btn-primary btn-sm" style="flex:1;">🏠 同 Wi-Fi 局域网</button>
+          <button id="mobConnTabRemote" type="button" class="btn btn-secondary btn-sm" style="flex:1;">🌐 外出 4G/5G 流量</button>
+        </div>
+
+        <!-- 模式 1：家里同一 Wi-Fi -->
+        <div id="mobConnLanPane" style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <p class="pane-hint" style="margin:0;line-height:1.6;">
+            手机与电脑连同一个 Wi-Fi，扫码即可极速直连（零延迟、免口令）。
+          </p>
+          <div class="mobile-qr-wrap">
+            <img id="mobileQrImg" alt="手机局域网扫码二维码" style="width:196px;height:196px;border-radius:10px;background:#fff;padding:6px;display:block;" />
+          </div>
+          <div style="width:100%;display:flex;gap:8px;align-items:center;">
+            <input id="mobileLanUrlInput" type="text" class="text-input" readonly value="正在获取局域网地址..." style="flex:1;text-align:center;font-weight:600;font-family:monospace;" />
+            <button id="copyMobileLanUrlBtn" type="button" class="btn btn-primary btn-sm">📋 复制</button>
+          </div>
+        </div>
+
+        <!-- 模式 2：外出 4G/5G 流量访问（Cloudflare 安全隧道 + 口令保护） -->
+        <div id="mobConnRemotePane" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <p class="pane-hint" style="margin:0;line-height:1.6;">
+            人在外面用手机 4G/5G 流量也能连回家里电脑！自动开启 HTTPS 加密隧道，并强制 <b>6 位口令保护</b>，外人即使知道网址也进不去。
+          </p>
+          <div style="width:100%;display:flex;gap:8px;align-items:center;">
+            <label for="mobileRemotePinInput" style="font-size:12.5px;white-space:nowrap;color:var(--text-muted);">🔒 访问口令</label>
+            <input id="mobileRemotePinInput" type="text" class="text-input" placeholder="留空自动生成6位数字" maxlength="20" style="flex:1;text-align:center;font-family:monospace;" />
+            <button id="toggleRemoteTunnelBtn" type="button" class="btn btn-primary btn-sm">🚀 开启外网</button>
+          </div>
+          <div id="mobileRemoteActiveBox" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;">
+            <div class="mobile-qr-wrap">
+              <img id="mobileRemoteQrImg" alt="外网流量扫码登录二维码" style="width:196px;height:196px;border-radius:10px;background:#fff;padding:6px;display:block;" />
+            </div>
+            <div style="font-size:12.5px;color:var(--success);">✅ 扫码自动带口令免密登录 · 当前口令：<strong id="mobileRemotePinBadge" style="letter-spacing:2px;">------</strong></div>
+            <div style="width:100%;display:flex;gap:8px;align-items:center;">
+              <input id="mobileRemoteUrlInput" type="text" class="text-input" readonly value="" style="flex:1;text-align:center;font-size:12.5px;font-family:monospace;" />
+              <button id="copyMobileRemoteUrlBtn" type="button" class="btn btn-primary btn-sm">📋 复制</button>
+            </div>
+          </div>
+          <div id="mobileRemoteStatusMsg" class="pane-hint" style="margin:0;font-size:12.5px;"></div>
+        </div>
+
+        <div class="mobile-pwa-tip">
+          <strong>💡 变成手机桌面 App（全屏无地址栏）：</strong><br />
+          • <b>iPhone (Safari)</b>：打开后点底部「分享 ⬆️」→「添加到主屏幕」<br />
+          • <b>安卓浏览器</b>：点右上角菜单 →「添加到主屏幕 / 安装应用」
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 随身问答助手抽屉（查人物出场/剧情/界面设置，纯只读不改稿） -->
+  <aside id="bookAssistantDrawer" class="assistant-drawer hidden" aria-label="墨境工坊随身问答助手">
+    <div class="assistant-head">
+      <div class="assistant-head-left">
+        <span class="assistant-title">💬 墨境问答助手</span>
+        <span id="bookAssistantContextBadge" class="assistant-ctx-badge">就绪</span>
+      </div>
+      <div class="assistant-head-actions">
+        <button id="clearBookAssistantBtn" type="button" class="btn btn-ghost btn-xs" title="清空当前对话记录">🗑 清空</button>
+        <button id="closeBookAssistantBtn" type="button" class="btn btn-ghost btn-xs" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div id="bookAssistantMessages" class="assistant-messages"></div>
+    <div class="assistant-composer">
+      <textarea
+        id="bookAssistantInput"
+        class="textarea-input assistant-input"
+        rows="1"
+        placeholder="问小说剧情（如：林渊第几章出现？第4章写了什么？）或软件设置（如：字体大小在哪改？）…"
+      ></textarea>
+      <button id="bookAssistantSendBtn" type="button" class="btn btn-primary btn-sm assistant-send-btn">发送</button>
+      <button id="bookAssistantStopBtn" type="button" class="btn btn-danger btn-sm assistant-send-btn hidden">⏹ 停止</button>
+    </div>
+  </aside>
+
+  <!-- 通用全屏大图灯箱（人物立绘 / 资料库 / 生图作品 / RPG 共用，Esc/方向键/滑动切换） -->
+  <div id="readingIllusLightbox" class="reading-illus-lightbox hidden" role="dialog" aria-modal="true" aria-label="全屏大图预览">
+    <div class="ril-backdrop" data-ril-close="1"></div>
+    <button id="rilCloseBtn" type="button" class="ril-btn ril-close" data-ril-close="1" aria-label="关闭大图">✕</button>
+    <button id="rilPrevBtn" type="button" class="ril-btn ril-nav ril-prev" aria-label="上一张">◀</button>
+    <button id="rilNextBtn" type="button" class="ril-btn ril-nav ril-next" aria-label="下一张">▶</button>
+    <div id="rilStage" class="ril-stage">
+      <img id="rilImg" class="ril-img" src="" alt="图片原图" title="单击放大/还原原图" />
+    </div>
+    <div class="ril-info-bar">
+      <div class="ril-info-text">
+        <div class="ril-meta-line">
+          <span id="rilIndexBadge" class="ril-index-badge">1 / 1</span>
+          <span id="rilChapterTitle" class="ril-chapter-title"></span>
+          <span id="rilCharPills" class="ril-char-pills"></span>
+        </div>
+        <div id="rilTitle" class="ril-title"></div>
+        <div id="rilDesc" class="ril-desc"></div>
+      </div>
+      <div class="ril-info-actions">
+        <button id="rilZoomBtn" type="button" class="btn btn-secondary btn-xs">🔍 放大</button>
+        <button id="rilCopyPromptBtn" type="button" class="btn btn-secondary btn-xs hidden">📋 复制提示词</button>
+        <button id="rilSendI2iBtn" type="button" class="btn btn-secondary btn-xs hidden">🔄 图生图</button>
+        <a id="rilOpenRawLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-xs">⬇ 下载/原图</a>
+        <button id="rilRegenBtn" type="button" class="btn btn-primary btn-xs">🔄 重画这张</button>
+        <button id="rilDeleteBtn" type="button" class="btn btn-danger-ghost btn-xs hidden">🗑 删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示容器 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/modules/prompt-guard.js?v=20270101a"></script>
+  <script src="/modules/media-thumb-helper.js?v=20261220n"></script>
+  <script src="/modules/server-queue-client.js?v=20261214cm"></script>
+  <script src="/modules/book-backup-ui.js?v=20261218b"></script>
+  <script src="/modules/art-style-presets.js?v=20270101b"></script>
+  <script src="/modules/slot-history-ui.js?v=20261214cm"></script>
+  <script src="/modules/fullscreen-reader.js?v=20261224a"></script>
+  <script src="/modules/character-profile-ui.js?v=20261221m"></script>
+  <script src="/modules/book-assistant-ui.js?v=20270101a"></script>
+  <script src="/modules/rpg-game-ui.js?v=20261221n"></script>
+  <script src="/modules/character-inspiration-studio.js?v=20270101a"></script>
+  <script src="/modules/ambient-fx.js?v=20270101d"></script>
+  <script src="/modules/i18n.js?v=20270101a"></script>
+  <script src="/modules/spatial-studio.js?v=20270101b"></script>
+  <script type="module" src="/app.js?v=20270101m"></script>
+</body>
+</html>

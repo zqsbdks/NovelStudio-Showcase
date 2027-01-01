@@ -1,0 +1,18 @@
+{
+  "name": "墨境工坊 · Novel Studio",
+  "short_name": "墨境工坊",
+  "description": "AI 长篇小说创作、人物档案与轻剧场阅读工坊（电脑/手机实时同步）",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d111a",
+  "theme_color": "#0d111a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

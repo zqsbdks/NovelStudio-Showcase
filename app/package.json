@@ -1,0 +1,13 @@
+{
+  "name": "novel-studio",
+  "version": "1.0.0",
+  "description": "墨境工坊 · Novel Studio — 本地长篇小说防失忆工作台（配套 Colab 96G 云端模型与 Gemini API）",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

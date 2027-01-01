@@ -1,0 +1,19 @@
+# User private data, novels, RPG saves, media & API keys (NEVER commit)
+data/
+app/data/
+
+# Local AI models, backups, and QA test archives
+models/
+backups/
+qa_archive/
+
+# Dependencies, env files, logs, and temp artifacts
+node_modules/
+.env
+.env.*
+*.log
+.tmp_webgem_upload/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
