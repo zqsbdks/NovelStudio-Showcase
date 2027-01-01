@@ -22550,14 +22550,14 @@ async function openBookLoraQcModal() {
     </div>
     <div style="display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:8px;">
       <label style="font-size:12.5px;">开源表现 (creative)</label>
-      <input id="loraNsfwRange" type="range" min="0" max="1" step="0.05" value="${scales.creative}" />
-      <span id="loraNsfwVal" style="font-size:12px;text-align:right;">${scales.creative.toFixed(2)}</span>
+      <input id="loraCreativeRange" type="range" min="0" max="1" step="0.05" value="${scales.creative}" />
+      <span id="loraCreativeVal" style="font-size:12px;text-align:right;">${scales.creative.toFixed(2)}</span>
     </div>
   `;
   const aRange = builtinBox.querySelector('#loraAnatomyRange');
   const aVal = builtinBox.querySelector('#loraAnatomyVal');
-  const nRange = builtinBox.querySelector('#loraNsfwRange');
-  const nVal = builtinBox.querySelector('#loraNsfwVal');
+  const nRange = builtinBox.querySelector('#loraCreativeRange');
+  const nVal = builtinBox.querySelector('#loraCreativeVal');
   aRange.addEventListener('input', () => {
     scales.anatomy = Number(aRange.value);
     aVal.textContent = scales.anatomy.toFixed(2);

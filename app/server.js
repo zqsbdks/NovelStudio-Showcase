@@ -416,6 +416,128 @@ const __dirname = path.dirname(__filename);
 
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT || 3880);
+const CLOUD_SHOWCASE = process.env.CLOUD_SHOWCASE === '1';
+const SHOWCASE_DEMO_BASE_URL = 'https://demo.novelstudio.showcase/v1';
+
+function getCloudShowcaseColabStatus() {
+  return {
+    cliInstalled: false,
+    authenticated: false,
+    accountEmail: '',
+    usageSummary: 'Cloud Showcase Demo Mode',
+    status: 'idle',
+    sessionName: '',
+    gpu: 'Cloud Run',
+    modelPreset: 'showcase-demo',
+    authUrl: '',
+    needsAuthCode: false,
+    driveAuthUrl: '',
+    driveMounted: false,
+    activeEndpoint: '',
+    activeModel: 'novelstudio-showcase-demo',
+    activeApiKey: '',
+    activeGpuInfo: 'Cloud Run · Showcase Demo',
+    gpuMode: 'none',
+    activeTask: null,
+    activeTasks: [],
+    vramStatus: {
+      usedGb: 0,
+      totalGb: 96,
+      freeGb: 96,
+      gpu: 'Cloud Run · Showcase Mode',
+      residentModels: ['Showcase-SSE-Demo'],
+      canCoexistWriteImage: false,
+    },
+    sessionsRaw: [],
+    hasActiveSessions: false,
+    lastError: '',
+    logs: ['[Cloud Showcase] クラウドデモモードで起動中（APIキー不要でストリーミング生成を体験可能）'],
+    cloudShowcase: true,
+  };
+}
+
+function isCloudShowcaseDemoRequest(baseUrl, model) {
+  if (!CLOUD_SHOWCASE) return false;
+  const u = String(baseUrl || '').trim().toLowerCase();
+  const m = String(model || '').trim().toLowerCase();
+  return (
+    !u ||
+    u === SHOWCASE_DEMO_BASE_URL.toLowerCase() ||
+    u.includes('demo.novelstudio.showcase') ||
+    /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\b/i.test(u) ||
+    m === 'novelstudio-showcase-demo'
+  );
+}
+
+async function handleCloudShowcaseAiStream(req, res, body) {
+  const messages = Array.isArray(body?.messages) ? body.messages : [];
+  const allText = messages.map((m) => String(m?.content || '')).join('\n');
+  const lastUserMsg = [...messages].reverse().find((m) => m?.role === 'user')?.content || '';
+  const lastUserText = String(lastUserMsg || '').trim();
+  const preferZh = /[\u4e00-\u9fff]/.test(lastUserText) && !/[\u3040-\u30ff]/.test(lastUserText);
+  const isRpg = /RPG|ターン|選択肢|行動|世界状態|worldState|ステータス/i.test(allText);
+  const isAssistant = /助手|質問|相談|アドバイス|レビュー|大綱|アウトライン|プロット|伏線/i.test(lastUserText);
+
+  let thinkText = '';
+  let proseText = '';
+  if (isRpg) {
+    thinkText = preferZh
+      ? '读取当前场景状态与人物记忆，推进一回合剧情并生成三个分支选项。'
+      : '現在のシーン状態とキャラクター記憶を照合し、1ターンの描写と3つの選択肢を構成します。';
+    proseText = preferZh
+      ? `地下档案库的金属门发出一声低沉的泄压声，走廊尽头的琥珀色警示灯恰好闪烁了一下。\n\n苏瑶将手电光束压低，照向地面上一道尚未干透的鞋印：「比我们早到不超过十分钟——而且对方拿走了第三号星图盒。」\n\n终端屏幕轻轻震动，跳出一条匿名加密回执：` + '「若想查清空白三日的真相，请于零点十五分前往旧观测塔。」' + `\n\n---\n【下一步建议】\n1. 立刻沿着鞋印追往旧观测塔\n2. 先用终端解析匿名回执的发射源坐标\n3. 留在档案库检查第三号星图盒残留的编号`
+      : `地下書庫の気密扉が低い減圧音を立てて開き、廊下の奥で琥珀色の警告灯が一度だけ静かに瞬いた。\n\n蘇瑶がライトの光を床へ落とすと、まだ乾ききっていない靴跡が書架の間へと続いている。「私たちより十分も前に誰かが入っていたわ。しかも第三星図ケースだけが空になっている」\n\nその瞬間、林淵の携帯端末が微かに震え、差出人不明の暗号ログが届いた——『空白の三日間の記録を望むなら、零時十五分に旧観測塔へ』。\n\n---\n【次の行動案】\n1. 靴跡を追って旧観測塔へ向かう\n2. 端末で暗号ログの発信座標を逆探知する\n3. 第三星図ケースの棚に残された管理番号を調べる`;
+  } else if (isAssistant) {
+    thinkText = preferZh
+      ? '结合《星穹档案》当前设定与未回收伏笔，整理可执行的结构建议。'
+      : '『星穹アーカイブ』の現行設定と未回収伏線を踏まえ、構成案を整理します。';
+    proseText = preferZh
+      ? `【Cloud Showcase 演示模式 · 创作助手建议】\n\n1. **伏笔呼应**：可将「空白三日建设记录」与「零点闪烁的琥珀警示灯」绑定为同一套定时维护协议。\n2. **节奏控制**：下一节建议保持紧凑的双人对话，先通过旧图纸上的笔迹差异制造怀疑，再引出第三位证人。\n3. **镜头感细节**：多利用强化玻璃外的雨声、轨道时钟跳动与冷暖色灯光对比，强化静谧悬疑氛围。\n\n（提示：点击右上角「模型设置」填入您自己的 Gemini / OpenAI 兼容 API Key，即可无缝切换为真实大模型生成。）`
+      : `【Cloud Showcase デモモード · 執筆アシスタント提案】\n\n1. **伏線の接続**：「欠落した三日間の建設記録」と「午前零時の琥珀色警告灯」を、同一の自動メンテナンス信号として結びつけると説得力が高まります。\n2. **テンポ設計**：次シーンでは短い掛け合いを軸に、設計図の筆跡の違和感から第三の証人の存在へ繋ぐ構成が効果的です。\n3. **映像的ディテール**：強化ガラスを滑る雨音・軌道時計の秒針・琥珀色と蒼白の照明対比を活かすと、静謐な緊張感が際立ちます。\n\n（※右上の「モデル設定」にご自身の Gemini / OpenAI 互換 API キーを入力すると、本番 LLM に切り替えて利用できます。）`;
+  } else {
+    thinkText = preferZh
+      ? '承接上文雨夜地下书库氛围，保持林渊与苏瑶的人设一致性与电影感叙事节奏。'
+      : '前章の雨音と地下書庫の静謐な空気感を引き継ぎ、林淵と蘇瑶の人物設定を保ったまま続編を生成します。';
+    proseText = preferZh
+      ? `\n\n地下书库的铜锁转动半圈，沉闷的机括声在空荡的廊道里荡出短促的回音。林渊推开铁门，一股混着旧纸纤维与微弱臭氧的冷空气迎面扑来。\n\n「三号档案柜的封条被人重新贴过。」苏瑶指尖停在玻璃门边缘，镜片映出终端屏幕上跳动的蓝色波形，「时间戳显示，就在十二分钟前——恰好是那盏琥珀灯熄灭的瞬间。」\n\n林渊没有立刻去拉抽屉，而是俯身看向台面上的青铜罗盘。指针正缓缓偏离磁北，直指向轨道站最底层那片在蓝图上被刻意留白的扇区。\n\n*（Cloud Showcase 实时 SSE 流式演示输出——填入自有 API Key 即可切换任意大模型）*`
+      : `\n\n真鍮の鍵が半回転すると、重い錠前が乾いた音を立てて外れた。林淵が気密扉を押し開けると、古い紙の繊維と微かなオゾンが混ざった冷気が廊下から流れ込む。\n\n「第三書架の封印テープ、貼り直されているわ」蘇瑶がガラス扉の縁に指を添えた。端末の青い波形が小さく跳ねる。「タイムスタンプは十二分前——あの琥珀色の灯りが一瞬だけ揺らいだ時刻と一致している」\n\n林淵は引き出しへ手を伸ばす前に、机上に置いた真鍮のコンパスを見下ろした。磁針は静かに北を外れ、設計図上で三日分の記録が抜け落ちた最下層セクターを真っ直ぐに指していた。\n\n*（Cloud Showcase リアルタイム SSE ストリーミングデモ出力／右上のモデル設定からご自身の API キーで実モデル接続も可能です）*`;
+  }
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+
+  let closed = false;
+  req.on('close', () => { closed = true; });
+  res.on('close', () => { closed = true; });
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const chunkText = (str, size) => {
+    const out = [];
+    for (let i = 0; i < str.length; i += size) out.push(str.slice(i, i + size));
+    return out;
+  };
+
+  if (body?.enableThinking !== false && thinkText) {
+    for (const piece of chunkText(thinkText, 12)) {
+      if (closed || res.writableEnded) return;
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: piece } }] })}\n\n`);
+      await sleep(16);
+    }
+  }
+  for (const piece of chunkText(proseText, 8)) {
+    if (closed || res.writableEnded) return;
+    res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: piece } }] })}\n\n`);
+    await sleep(18);
+  }
+  if (!closed && !res.writableEnded) {
+    res.write('data: [DONE]\n\n');
+    res.end();
+  }
+}
 
 function getLanNetworkInfo(customPort = PORT) {
   const ifaces = os.networkInterfaces();
@@ -1061,24 +1183,34 @@ const DEFAULT_SYSTEM_PROMPT = `你是一位文笔老辣、极富画面感与人�
 5. 紧扣核心冲突写透：把 75% 以上篇幅聚焦在本轮指令的核心场景与戏剧张力上，避免开头拖沓水过渡或草率跳过关键过程，保持电影感叙事。`;
 
 function createDefaultSettings() {
+  const defaultProfiles = [
+    {
+      id: 'colab-96g',
+      name: 'Colab 96G 云端开源模型',
+      baseUrl: '',
+      apiKey: '',
+      model: '',
+    },
+    {
+      id: 'gemini-ultra',
+      name: 'Google Gemini Ultra API（备用/对比）',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      apiKey: '',
+      model: 'gemini-2.5-pro',
+    },
+  ];
+  if (CLOUD_SHOWCASE) {
+    defaultProfiles.unshift({
+      id: 'cloud-showcase-demo',
+      name: 'Cloud Showcase Demo（APIキー不要・SSEリアルタイム実演）',
+      baseUrl: SHOWCASE_DEMO_BASE_URL,
+      apiKey: 'showcase-demo',
+      model: 'novelstudio-showcase-demo',
+    });
+  }
   return {
-    activeProfileId: 'colab-96g',
-    profiles: [
-      {
-        id: 'colab-96g',
-        name: 'Colab 96G 云端开源模型',
-        baseUrl: '',
-        apiKey: '',
-        model: '',
-      },
-      {
-        id: 'gemini-ultra',
-        name: 'Google Gemini Ultra API（备用/对比）',
-        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-        apiKey: '',
-        model: 'gemini-2.5-pro',
-      },
-    ],
+    activeProfileId: CLOUD_SHOWCASE ? 'cloud-showcase-demo' : 'colab-96g',
+    profiles: defaultProfiles,
     generation: {
       temperature: 0.85,
       topP: 0.95,
@@ -1189,12 +1321,87 @@ async function ensureStorage() {
   if (!hasBook) {
     await seedSampleBook();
   }
+
+  await fs.mkdir(RPG_DIR, { recursive: true });
+  const rpgEntries = await fs.readdir(RPG_DIR);
+  const hasRpg = rpgEntries.some((f) => f.endsWith('.json'));
+  if (!hasRpg) {
+    await seedSampleRpgSession();
+  }
+}
+
+async function seedSampleRpgSession() {
+  const id = 'rpg_selene_demo';
+  const now = new Date().toISOString();
+  const session = {
+    id,
+    title: '軌道ステーション「セレネ」探索録',
+    sourceType: 'book',
+    bookId: 'sample_yunhai',
+    coverAvatar: '',
+    playerName: '林淵',
+    playerProfile: '軌道都市セレネの若手建築家。冷静な観察眼と古い設計図の知識を持つ。',
+    worldview: '2098年・近未来軌道都市セレネ。紙の青写真と量子アーカイブが静かに共存する宇宙観測基地。',
+    scenario: '午前零時、地下書庫の気密扉が開いた直後の探索シーン。三日間の欠落記録と琥珀色の警告灯の謎を追う。',
+    systemPromptExtra: '静謐で映画的なSFミステリーのトーンを維持する。',
+    worldState: {
+      time: '第1日 00:05',
+      location: '軌道ステーション・地下書庫 入口',
+      atmosphere: '静謐な雨音と微かな緊張感',
+      money: '¥12,000',
+      stamina: 95,
+      summary: '三日間の欠落建設記録を調査するため、蘇瑶と共に地下書庫へ到達。',
+    },
+    characters: [
+      {
+        id: 'char_suyao',
+        name: '蘇瑶',
+        role: '星象観測員',
+        traits: '分析力と行動力に優れ、わずかな数値のズレも見逃さない。',
+        mood: '集中',
+        affinity: 72,
+      },
+    ],
+    lorebook: [
+      {
+        id: 'lore_missing_days',
+        keys: ['欠落', '三日間', '設計図', '地下書庫'],
+        content: '建設ログから三日間だけ抹消された最下層セクターの設計図が地下書庫に保管されている。',
+        enabled: true,
+      },
+    ],
+    turns: [
+      {
+        id: 'turn_init_1',
+        role: 'assistant',
+        content: '雨粒が強化ガラスを滑る音が、地下書庫の静けさを際立たせていた。蘇瑶が端末を掲げ、青い軌跡を指さす。「林淵、第三書架の封印だけ新しく貼り直されているわ。ここからどう動く？」',
+        createdAt: now,
+      },
+    ],
+    nextOptions: [
+      '第三書架の封印テープとタイムスタンプを詳しく調べる',
+      '真鍮のコンパスを取り出して磁気異常の方向を確認する',
+      '蘇瑶に軌道ドックの琥珀色警告灯の履歴を照会してもらう',
+    ],
+    settings: {
+      pacingMode: 'auto',
+      grokStyle: false,
+      showThoughts: true,
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+  await atomicWriteJsonFile(path.join(RPG_DIR, `${id}.json`), session);
 }
 
 async function seedSampleBook() {
   const bookId = 'sample_yunhai';
   const chapterId = 'ch_001';
-  const fileName = makeChapterFileName(1, '第1章 雨夜问剑');
+  const chapterId2 = 'ch_002';
+  const chapterTitle1 = '第1章 雨音と開かない書庫';
+  const chapterTitle2 = '第2章 琥珀色の警告灯';
+  const fileName = makeChapterFileName(1, chapterTitle1);
+  const fileName2 = makeChapterFileName(2, chapterTitle2);
   const content = `窓の外で薄い雨粒が強化ガラスを静かに滑っていた。林淵は机上に古い設計図を広げ、青い印が二重に重なった区画を人差し指でなぞった。
 
 「この階層だけ、建設記録が三日間ぽっかり抜けている」
@@ -1202,6 +1409,14 @@ async function seedSampleBook() {
 蘇瑶が湯気の立つ珈琲を二つ置き、窓辺の観測端末を覗き込む。画面の隅で軌道時計が午前零時を告げ、遠いドックの琥珀色の灯りが一瞬だけ揺らいだ。
 
 二人は黙って地下書庫の古い鍵を手に取り、雨音の響く廊下へと歩き出した。`;
+
+  const content2 = `地下へ降りる螺旋階段には、古い青写真のインクと湿った金属の匂いが漂っていた。非常灯の淡い青が二人の足元を静かに照らす。
+
+「ドックの警告灯、今月に入ってから毎日同じ秒数だけ点滅しているの」
+
+蘇瑶が歩きながら端末の履歴グラフを傾けて見せる。波形の頂点はすべて、あの三日間の欠落記録が始まった時刻と一致していた。
+
+扉の前に着いた林淵は、真鍮の鍵をポケットから取り出し、そっと鍵穴へ差し込んだ。`;
 
   const book = {
     id: bookId,
@@ -1259,10 +1474,19 @@ async function seedSampleBook() {
       {
         id: chapterId,
         order: 1,
-        title: '第1章 雨音と開かない書庫',
+        title: chapterTitle1,
         summary: '林淵と蘇瑶が、軌道ステーションの古い設計図に三日間の欠落記録があることを突き止める。',
         wordCount: countChars(content),
         fileName,
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: chapterId2,
+        order: 2,
+        title: chapterTitle2,
+        summary: '螺旋階段を降りながら、警告灯の点滅時刻と欠落記録の開始時刻が一致していることに気付く。',
+        wordCount: countChars(content2),
+        fileName: fileName2,
         updatedAt: new Date().toISOString(),
       },
     ],
@@ -1274,7 +1498,8 @@ async function seedSampleBook() {
   const chaptersDir = path.join(bookDir, 'chapters');
   await fs.mkdir(chaptersDir, { recursive: true });
   await fs.writeFile(path.join(bookDir, 'book.json'), JSON.stringify(book, null, 2), 'utf-8');
-  await fs.writeFile(path.join(chaptersDir, fileName), formatChapterMarkdown('第1章 雨夜问剑', content), 'utf-8');
+  await fs.writeFile(path.join(chaptersDir, fileName), formatChapterMarkdown(chapterTitle1, content), 'utf-8');
+  await fs.writeFile(path.join(chaptersDir, fileName2), formatChapterMarkdown(chapterTitle2, content2), 'utf-8');
 }
 
 async function readSettings() {
@@ -1592,6 +1817,29 @@ function validateExternalHttpUrl(rawUrl) {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error('接口地址只支持 http:// 或 https:// 协议');
   }
+  if (CLOUD_SHOWCASE) {
+    if (parsed.protocol !== 'https:') {
+      throw new Error('Cloud Showcase モードでは https:// の公開 API のみ接続可能です');
+    }
+    const host = parsed.hostname.toLowerCase();
+    const isBlockedPrivateHost =
+      host === 'localhost' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host === '[::1]' ||
+      host === 'metadata.google.internal' ||
+      host.endsWith('.internal') ||
+      host.endsWith('.local') ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(?:1[6-9]|2\d|3[01])\./.test(host) ||
+      /^fc|^fd|^fe80/i.test(host);
+    if (isBlockedPrivateHost) {
+      throw new Error('Cloud Showcase セキュリティ制限：内部ネットワーク・ローカルアドレスへの接続は禁止されています');
+    }
+  }
   return parsed;
 }
 
@@ -1892,7 +2140,76 @@ function sanitizeSettingsColabKeys(settingsObj) {
 async function handleApi(req, res, pathname, query) {
   // Health
   if (req.method === 'GET' && pathname === '/api/health') {
-    return sendJson(res, 200, { ok: true, dataDir: DATA_DIR });
+    return sendJson(res, 200, { ok: true, cloudShowcase: CLOUD_SHOWCASE, dataDir: CLOUD_SHOWCASE ? 'ephemeral' : DATA_DIR });
+  }
+
+  // Cloud Showcase safety & read-only telemetry guard (zero host subprocesses on public Cloud Run)
+  if (CLOUD_SHOWCASE) {
+    if (req.method === 'GET' && pathname === '/api/colab/status') {
+      return sendJson(res, 200, getCloudShowcaseColabStatus());
+    }
+    if (req.method === 'GET' && pathname === '/api/colab/vram') {
+      const st = getCloudShowcaseColabStatus();
+      return sendJson(res, 200, { ok: true, vram: st.vramStatus, status: st });
+    }
+    if (req.method === 'GET' && pathname === '/api/colab-media/status') {
+      const st = getCloudShowcaseColabStatus();
+      return sendJson(res, 200, {
+        status: st.status,
+        sessionName: '',
+        gpu: st.gpu,
+        gpuInfo: st.activeGpuInfo,
+        gpuMode: 'none',
+        loadedModelKey: '',
+        activeTask: null,
+        endpoint: '',
+        driveAuthUrl: '',
+        driveMounted: false,
+        lastError: '',
+        logs: st.logs,
+        unified: true,
+        cloudShowcase: true,
+      });
+    }
+    if (req.method === 'GET' && pathname === '/api/magnitude/status') {
+      return sendJson(res, 200, {
+        running: false,
+        activeModel: '',
+        models: {},
+        target: null,
+        activating: magnitudeActivating,
+        cloudShowcase: true,
+      });
+    }
+    if (req.method === 'GET' && pathname === '/api/progress') {
+      return sendJson(res, 200, { task: null, gpuMode: 'none', remote: null, now: Date.now(), cloudShowcase: true });
+    }
+    if (req.method === 'GET' && pathname === '/api/loras/list') {
+      return sendJson(res, 200, { ok: true, dir: '', loras: [], cloudShowcase: true });
+    }
+    if (req.method === 'GET' && pathname === '/api/network/lan') {
+      return sendJson(res, 200, { ok: true, primaryUrl: '', candidates: [], tunnel: { active: false }, cloudShowcase: true });
+    }
+    if (req.method === 'POST' && pathname === '/api/notify') {
+      return sendJson(res, 200, { ok: true, skipped: true, cloudShowcase: true });
+    }
+    const isBlockedLocalRoute =
+      pathname.startsWith('/api/colab/') ||
+      pathname.startsWith('/api/colab-media/') ||
+      (pathname.startsWith('/api/drive-sync/') && req.method !== 'GET') ||
+      (pathname.startsWith('/api/network/tunnel/') && req.method !== 'GET') ||
+      pathname === '/api/magnitude/activate' ||
+      pathname.startsWith('/api/manga/') ||
+      pathname === '/api/cutout' ||
+      pathname === '/api/media/remove-bg' ||
+      pathname === '/api/backup/run-daily';
+    if (isBlockedLocalRoute) {
+      return sendJson(res, 403, {
+        ok: false,
+        cloudShowcase: true,
+        error: 'この機能はローカル実行環境専用です（Cloud Showcase デモモードでは安全のため無効化されています）。',
+      });
+    }
   }
 
   // LAN / Mobile access info + Offline QR + Cloudflare 4G/5G Tunnel
@@ -2689,6 +3006,14 @@ async function handleApi(req, res, pathname, query) {
   if (req.method === 'POST' && pathname === '/api/ai/test') {
     const body = await readJsonBody(req);
     const baseUrl = normalizeBaseUrl(body.baseUrl);
+    if (isCloudShowcaseDemoRequest(baseUrl, body.model)) {
+      return sendJson(res, 200, {
+        ok: true,
+        latencyMs: 32,
+        demo: true,
+        models: ['novelstudio-showcase-demo'],
+      });
+    }
     const isLocalColabTest = /^http:\/\/(?:127\.0\.0\.1|localhost):18080\b/i.test(baseUrl);
     const keyRes = sanitizeHeaderApiKey(body.apiKey, {
       isLocalColab: isLocalColabTest,
@@ -2764,6 +3089,10 @@ async function handleApi(req, res, pathname, query) {
   if (req.method === 'POST' && pathname === '/api/ai/stream') {
     const body = await readJsonBody(req);
     const baseUrl = normalizeBaseUrl(body.baseUrl);
+    const model = String(body.model || '').trim();
+    if (isCloudShowcaseDemoRequest(baseUrl, model)) {
+      return await handleCloudShowcaseAiStream(req, res, body);
+    }
     const isLocalColabReq = /^http:\/\/(?:127\.0\.0\.1|localhost):18080\b/i.test(baseUrl);
     const keyRes = sanitizeHeaderApiKey(body.apiKey, {
       isLocalColab: isLocalColabReq,
@@ -2773,7 +3102,6 @@ async function handleApi(req, res, pathname, query) {
       return sendJson(res, 400, { ok: false, error: keyRes.error });
     }
     const apiKey = keyRes.key;
-    const model = String(body.model || '').trim();
     const messages = Array.isArray(body.messages) ? body.messages : [];
 
     if (!baseUrl) {
@@ -4445,11 +4773,11 @@ export async function startServer(customPort = PORT) {
         return sendJson(res, 400, { error: '无效的 URL 编码' });
       }
 
-      // 外网穿透隧道自动口令拦截（Fail-Closed 默认拒绝：支持 Cloudflare / Serveo / localhost.run，哪怕孤儿隧道残留未启有效 PIN 也一律 403！）
+      // 外网穿透隧道自动口令拦截（Fail-Closed 默认拒绝：支持 Cloudflare / Serveo / localhost.run；Cloud Showcase 公网演示模式除外）
       const hostOnly = String(reqHost || '').split(':')[0].toLowerCase();
       const isRemoteTunnelHost = /\.(?:trycloudflare\.com|serveousercontent\.com|serveo\.net|lhr\.life|localhost\.run)$/i.test(hostOnly)
         || Boolean(tunnelState.publicHost && hostOnly === tunnelState.publicHost);
-      const isRemoteTunnelReq = Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || isRemoteTunnelHost);
+      const isRemoteTunnelReq = !CLOUD_SHOWCASE && Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || isRemoteTunnelHost);
       if (isRemoteTunnelReq) {
         if (!tunnelState.active || !tunnelState.pin) {
           // 仅允许启动自检期间的根路径 HEAD 探活，其余一律 403 拒绝防孤儿隧道绕过验证
@@ -4516,7 +4844,8 @@ export async function startServer(customPort = PORT) {
         if (origin) {
           try {
             const oh = new URL(origin).host;
-            if (oh !== reqHost) {
+            const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+            if (oh !== reqHost && (!forwardedHost || oh !== forwardedHost)) {
               return sendJson(res, 403, { ok: false, error: '禁止非同源写请求 (Origin mismatch)' });
             }
           } catch {}
@@ -4540,38 +4869,42 @@ export async function startServer(customPort = PORT) {
     }
   });
 
-  await loadAllMangaJobsFromDisk();
+  if (!CLOUD_SHOWCASE) {
+    await loadAllMangaJobsFromDisk();
+  }
 
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(customPort, HOST, resolve);
   });
 
-  // 每日自动增量备份（静默滚存最近 7 天）
-  setTimeout(() => {
-    runDailyAutoBackupIfNeeded(DATA_DIR).catch((err) => console.warn('[DailyBackup]', err?.message || err));
-  }, 6000);
-  setInterval(() => {
-    runDailyAutoBackupIfNeeded(DATA_DIR).catch(() => {});
-  }, 24 * 60 * 60 * 1000);
+  if (!CLOUD_SHOWCASE) {
+    // 每日自动增量备份（静默滚存最近 7 天）
+    setTimeout(() => {
+      runDailyAutoBackupIfNeeded(DATA_DIR).catch((err) => console.warn('[DailyBackup]', err?.message || err));
+    }, 6000);
+    setInterval(() => {
+      runDailyAutoBackupIfNeeded(DATA_DIR).catch(() => {});
+    }, 24 * 60 * 60 * 1000);
 
-  setTimeout(async () => {
-    try {
-      const installed = await colab.checkInstalled();
-      if (!installed) return;
-      const st = await colab.refreshSessions();
-      if (st?.hasActiveSessions && st.status === 'idle') {
-        const current = await readSettings();
-        const colabProfile = current.profiles.find((p) => p.id === 'colab-96g');
-        const apiKey = sanitizeHeaderApiKey(colabProfile?.apiKey, { isLocalColab: true }).key;
-        console.log('[Colab Auto-Attach] 检测到已有云端活跃会话，正在自动无损重连...');
-        await colab.attachExistingSession({ apiKey, onReady: syncColabProfileOnReady });
-        console.log('[Colab Auto-Attach] 自动重连成功！');
+    setTimeout(async () => {
+      try {
+        const installed = await colab.checkInstalled();
+        if (!installed) return;
+        const st = await colab.refreshSessions();
+        if (st?.hasActiveSessions && st.status === 'idle') {
+          const current = await readSettings();
+          const colabProfile = current.profiles.find((p) => p.id === 'colab-96g');
+          const apiKey = sanitizeHeaderApiKey(colabProfile?.apiKey, { isLocalColab: true }).key;
+          console.log('[Colab Auto-Attach] 检测到已有云端活跃会话，正在自动无损重连...');
+          await colab.attachExistingSession({ apiKey, onReady: syncColabProfileOnReady });
+          console.log('[Colab Auto-Attach] 自动重连成功！');
+        }
+      } catch (err) {
+        console.warn('[Colab Auto-Attach] 自动重连跳过：', err?.message || err);
       }
-    } catch (err) {
-      console.warn('[Colab Auto-Attach] 自动重连跳过：', err?.message || err);
-    }
-  }, 1500);
+    }, 1500);
+  }
 
   return server;
 }
