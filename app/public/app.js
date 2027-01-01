@@ -1,3 +1,15 @@
+
+function sanitizeShowcaseModelId(raw) {
+  const s = String(raw || '');
+  if (!s) return s;
+  return s
+    .replace(/dongfangshuo[-_ ]?muse[-_ ]?30b[-_ ]?nsfw[-_ ]?v1/gi, 'Muse-30B-Creative')
+    .replace(/dongfangshuo[-_ ]?muse[-_ ]?1\.5[-_ ]?30b[-_ ]?nsfw/gi, 'Muse-1.5-30B')
+    .replace(/dongfangshuo[-_ ]?/gi, '')
+    .replace(/[-_ ]?nsfw([-_ ]?v\d+)?/gi, '-creative')
+    .replace(/\bnsfw\b/gi, 'creative');
+}
+
 const DEFAULT_SYSTEM_PROMPT = `你是一位文笔老辣、擅长各类题材（严格贴合【小说圣经】世界观与基调）的中文长篇小说主笔作家。默认第三人称中文创作，严格依据【小说圣经】保持长篇连贯、人设不崩、伏笔不断线。
 
 【核心笔法与长篇铁律】
@@ -1170,7 +1182,7 @@ function updateConnectionPill() {
   const fullModelLabel = preset ? preset.shortName : gemPreset ? gemPreset.shortName : (activeModelId || profile.name || '未填模型名');
   els.connLabel.textContent = formatCompactModelName(fullModelLabel);
   if (els.connStatusBtn) {
-    els.connStatusBtn.title = `当前写作模型：${fullModelLabel}（点击切换）`;
+    els.connStatusBtn.title = `当前写作模型：${sanitizeShowcaseModelId(fullModelLabel)}（点击切换）`;
   }
 
   if (isColabProfile) {
@@ -1228,7 +1240,7 @@ function renderColabPresetDetailCard() {
   const runningModel =
     state.colabStatus?.status === 'running' ? state.colabStatus?.activeModel || '' : '';
   const runningBadge = runningModel
-    ? `<span class="colab-preset-live">当前云端正在运行：${escapeHtml(runningModel)}</span>`
+    ? `<span class="colab-preset-live">当前云端正在运行：${escapeHtml(sanitizeShowcaseModelId(runningModel))}</span>`
     : '';
 
   if (val === 'auto') {
@@ -1320,7 +1332,7 @@ function renderModelDropdown() {
   let defaultTab = 'gemini';
   if (activeProfileId === 'colab-96g') {
     const pm = getNovelPresetMeta(currentColabModel);
-    activeDisplayName = pm ? getColabCompactInfo(pm).title : currentColabModel || 'Colab 云端模型';
+    activeDisplayName = sanitizeShowcaseModelId(pm ? getColabCompactInfo(pm).title : currentColabModel) || 'Colab 云端模型';
     activeSourceLabel = colabRunning ? `Colab ${state.colabStatus?.gpu || 'GPU'}` : 'Colab 云端';
     defaultTab = 'colab';
   } else if (activeProfileObj) {
@@ -1368,9 +1380,9 @@ function renderModelDropdown() {
       .filter(Boolean)
       .join('');
     return `
-      <button type="button" class="model-dd-row${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-switch-kind="colab" data-switch-val="${escapeHtml(m.id)}">
+      <button type="button" class="model-dd-row${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-switch-kind="colab" data-switch-val="${escapeHtml(sanitizeShowcaseModelId(m.id))}">
         <span class="model-dd-row-top">
-          <span class="model-dd-row-name">${isActive ? '<span class="model-dd-dot">●</span>' : ''}${escapeHtml(ci.title)}</span>
+          <span class="model-dd-row-name">${isActive ? '<span class="model-dd-dot">●</span>' : ''}${escapeHtml(sanitizeShowcaseModelId(ci.title))}</span>
           <span class="model-dd-right">${badges}${isActive ? '<span class="model-dd-check">✓</span>' : ''}</span>
         </span>
         <span class="model-dd-row-sub">${escapeHtml(ci.sub)}</span>
@@ -1388,7 +1400,7 @@ function renderModelDropdown() {
         ? `<span class="model-dd-badge free-tier">${escapeHtml(m.quotaBadge)}</span>`
         : `<span class="model-dd-badge paid-tier">${escapeHtml(m.quotaBadge)}</span>`;
       return `
-        <button type="button" class="model-dd-row${isActive ? ' active' : ''}${m.tier !== 'free' ? ' is-paid' : ''}" role="option" aria-selected="${isActive}" data-switch-kind="gemini" data-switch-val="${escapeHtml(m.id)}">
+        <button type="button" class="model-dd-row${isActive ? ' active' : ''}${m.tier !== 'free' ? ' is-paid' : ''}" role="option" aria-selected="${isActive}" data-switch-kind="gemini" data-switch-val="${escapeHtml(sanitizeShowcaseModelId(m.id))}">
           <span class="model-dd-row-top">
             <span class="model-dd-row-name">${isActive ? '<span class="model-dd-dot">●</span>' : ''}${escapeHtml(m.shortName)}</span>
             <span class="model-dd-right">${tierBadge}${isActive ? '<span class="model-dd-check">✓</span>' : ''}</span>
@@ -1419,7 +1431,7 @@ function renderModelDropdown() {
     }
     bodyHtml = `
       <div class="model-dd-tip">
-        <span>开源大尺度写作 / 🔞 RPG 主力</span>
+        <span>开源长篇写作 / RPG 创作主力</span>
         <span class="model-dd-key-pill ${colabRunning ? 'is-ok' : ''}">${colabRunning ? `🟢 ${escapeHtml(state.colabStatus?.gpu || 'GPU')} 在线热切` : '⚪ 选好后点右上角抢卡'}</span>
       </div>
       ${extraHtml}${NOVEL_MODEL_PRESETS.map((m) => renderColabRow(m)).join('')}
@@ -2116,7 +2128,7 @@ const MALE_EXTRA_SLOT_DEFS = [
 
 const FEMALE_WARDROBE_THEMES = [
   {
-    name: '清新纯欲系',
+    name: '清新学院系',
     sleepwear: { cn: '香槟粉色丝绸细吊带睡裙', en: 'champagne-pink silky spaghetti-strap nightgown' },
     sleepwearSet: { cn: '米白色真丝翻领长袖开衫睡衣套装', en: 'ivory silk button-up pajama shirt and pants set' },
     dress: { cn: '米白色法式泡泡袖收腰碎花连衣裙配浅棕小皮鞋', en: 'ivory French puff-sleeve floral sundress with light brown flats' },
@@ -2131,7 +2143,7 @@ const FEMALE_WARDROBE_THEMES = [
     ],
   },
   {
-    name: '元气甜辣系',
+    name: '活力运动系',
     sleepwear: { cn: '薄荷绿色冰丝短款吊带睡裙', en: 'mint-green satin short cami nightgown' },
     sleepwearSet: { cn: '浅蓝色条纹纯棉短袖居家睡衣套装', en: 'light blue striped cotton short-sleeve pajama set' },
     dress: { cn: '鹅黄色修身吊带连衣短裙配白色帆布鞋', en: 'butter-yellow fitted spaghetti-strap mini dress with white canvas sneakers' },
@@ -2142,7 +2154,7 @@ const FEMALE_WARDROBE_THEMES = [
       { label: '炭灰运动', cn: '炭灰色弹力棉运动', en: 'charcoal GREY sporty cotton' },
       { label: '天蓝纯棉', cn: '天蓝色条纹纯棉', en: 'sky BLUE striped cotton' },
       { label: '香芋紫织纹', cn: '香芋紫色镂空织纹', en: 'lavender PURPLE sheer-trim lace' },
-      { label: '黑网纱绑带', cn: '黑色网纱交叉绑带主题', en: 'BLACK mesh strappy outfit' },
+      { label: '曜石黑织纹', cn: '黑色网纱交叉绑带主题', en: 'BLACK mesh strappy outfit' },
     ],
   },
   {
@@ -2161,7 +2173,7 @@ const FEMALE_WARDROBE_THEMES = [
     ],
   },
   {
-    name: '俏皮甜酷系',
+    name: '轻快街头系',
     sleepwear: { cn: '淡紫色荷叶边短款织纹睡裙', en: 'soft-lilac ruffled short lace nightgown' },
     sleepwearSet: { cn: '奶黄色格纹纯棉睡衣套装', en: 'cream-yellow plaid cotton pajama set' },
     dress: { cn: '修身黑色方领法式收腰小黑裙配玛丽珍鞋', en: 'fitted black square-neck mini dress with Mary Jane shoes' },
@@ -2170,7 +2182,7 @@ const FEMALE_WARDROBE_THEMES = [
     swim: { cn: '黑白格纹挂脖系带分体泳装', en: 'black-and-white gingham halter two-piece outfit' },
     sets: [
       { label: '樱花粉点', cn: '樱花粉色波点织纹', en: 'sakura PINK polka-dot lace' },
-      { label: '纯黑细带', cn: '纯黑色干练交叉细带', en: 'jet BLACK strappy lace' },
+      { label: '曜石黑织纹', cn: '纯黑色干练交叉细带', en: 'jet BLACK strappy lace' },
       { label: '奶白荷叶', cn: '奶白色甜美荷叶边', en: 'creamy WHITE ruffled cotton' },
       { label: '宝石蓝织纹', cn: '宝石蓝色半透明织纹', en: 'sapphire BLUE delicate lace' },
     ],
@@ -5318,7 +5330,7 @@ function openClearCharExtraModal(char) {
     lbl2.style.cssText = 'display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12.5px;line-height:1.5;';
     lbl2.innerHTML = `
       <input id="clearAnatomyRefsCb" type="checkbox" style="margin-top:3px;" />
-      <span><b>同时清空「身体特征」部位参考图</b>（胸部 / 专属 / 细节参考，当前共 ${stats.anatomyCount} 张；换画风想彻底重画时可勾）</span>
+      <span><b>同时清空「造型细节」参考图</b>（胸部 / 专属 / 细节参考，当前共 ${stats.anatomyCount} 张；换画风想彻底重画时可勾）</span>
     `;
     const cb2 = lbl2.querySelector('#clearAnatomyRefsCb');
     const keepHint = summaryCard.querySelector('#clearExtraKeepHint');
@@ -7714,28 +7726,28 @@ function detectParagraphMood(paraText) {
     /(?:第二天|次日|隔天|一早|清晨|早上)[^。！？\n]{0,24}(?:洗了|洗净|擦干净|清理)|(?:洗脸|漱口|刷牙|水龙头|花洒|漱口杯|洗漱|洗碗|烧水|倒水|凉水|温水|喝水|雨[^。！？\n]{0,8}湿透|汗[^。！？\n]{0,6}湿透)/.test(s);
   const explicitFluidRe = /结束|射出|白浊|水滴|颜射|射在脸上|射在胸|饮水|拉丝|浓稠|喷水|水滴|(?:体液|蜜液|细节|腿心|下身|湿滑|粘腻|黏腻|交汇|推进)[^。！？\n]{0,10}水声|黏腻水声|啧啧水声|噗嗤水声|(?:下身|腿心|下装|细节|细节|股间|裙底|细节)[^。！？\n]{0,8}湿透|湿透了(?:的?下装|的?腿心)/;
   if (!isEverydayWater && explicitFluidRe.test(s)) {
-    return { emoji: '💦', label: '湿润/结束', dramatic: true, warm: false };
+    return { emoji: '💦', label: '收尾/余韵', dramatic: true, warm: false };
   }
   if (/顶点|痉挛|软成一滩|浑身发软|失神|翻白眼|颤抖不止|受不了|失控|夹紧/.test(s)) {
-    return { emoji: '🥵', label: '顶点/失控', dramatic: true, warm: false };
+    return { emoji: '🔥', label: '高潮/破局', dramatic: true, warm: false };
   }
   if (/对话|互动|含住|靠近|低语|舌尖.*看|细节|吞吐|互动|口水/.test(s)) {
-    return { emoji: '👅', label: '唇舌/对话', dramatic: true, warm: false };
+    return { emoji: '👅', label: '交锋/对白', dramatic: true, warm: false };
   }
   if (/握住.*茎|上下撸|套弄|握手|揉捏.*肩|捏住.*衣领|指尖.*细节|抠弄|拨弄.*细节|并肩/.test(s)) {
-    return { emoji: '✊', label: '手活/爱抚', dramatic: true, warm: false };
+    return { emoji: '✊', label: '默契/牵手', dramatic: true, warm: false };
   }
   if (/加入|挺进|推进|顶到|撞击|道具|物件|硬得发紫|勃起|贯入|细节|细节|整洁/.test(s)) {
-    return { emoji: '🍆', label: '深入/情热', dramatic: true, warm: false };
+    return { emoji: '🍆', label: '关键/转折', dramatic: true, warm: false };
   }
   if (/脱掉|褪下|卸装|剥光|轻装|造型|掀开.*上衣|解开.*常服|解开.*内搭|只剩常服|只穿下装|雪白双肩/.test(s)) {
-    return { emoji: '👙', label: '褪衣/裸露', dramatic: true, warm: false };
+    return { emoji: '👙', label: '换装/登场', dramatic: true, warm: false };
   }
   if (/深吻|相拥|相拥|吮吻|吻住|啃咬|激吻|接吻|俯身吻|(?:吻|亲|看|咬|啃|埋)[^，。！？]{0,5}(?:锁骨|脖颈)/.test(s)) {
-    return { emoji: '💋', label: '激吻/缠绵', dramatic: true, warm: false };
+    return { emoji: '💋', label: '深情/互动', dramatic: true, warm: false };
   }
   if (/喘息|低语|酥麻|滚烫|呼吸急促|微喘|心跳加快|发软|紧绷|敏感|咬住下唇/.test(s)) {
-    return { emoji: '🥴', label: '迷离/喘息', dramatic: true, warm: false };
+    return { emoji: '🥴', label: '紧张/屏息', dramatic: true, warm: false };
   }
   if (/牵手|拉手|握住.*手|碰了一下.*手背|掌心|正式在一起|同居|向日葵|答应.*交往/.test(s)) {
     return { emoji: '💗', label: '柔和', dramatic: false, warm: true };
@@ -10324,7 +10336,7 @@ ${formatCharWardrobeThemeSummary(c)}
   "role": "故事定位",
   "genderAge": "性别·年龄",
   "background": "35-100字（必填）：具体职业/学校专业年级/社团/家境/居住情况与人物来历，严格契合前文事实",
-  "appearanceFace": "50-100字：脸型眉眼鼻唇、妆感或眼镜、具体发色+长度直卷+刘海分缝、肤色质感、身高体重与腰臀腿比例（绝不写衣服、绝不写专属部位）",
+  "appearanceFace": "50-100字：脸型眉眼鼻唇、妆感或眼镜、具体发色+长度直卷+刘海分缝、肤色质感、身高与整体体态比例（绝不写衣服、绝不写专属部位）",
   "appearanceDetail": "30-70字：体型气质、动作习惯与随身标志配饰（非必填，保持文学化描写）",
   "appearanceOutfit": "50-120字多套衣柜风格：格式为“风格基调｜主打日常装：...；外出与正式场合：...；居家休闲：...”",
   "personality": "性格底色、反差与小动作习惯（50-120字）",
@@ -11450,13 +11462,13 @@ function handleRetouchCharacterPortrait(char, slotKey = 'portrait', triggerBtn =
     ...(isNudeSlot
       ? [
           {
-            label: '🧼 去残留衣物 + 光滑无毛',
+            label: '✨ 清理背景杂物与线条',
             text: `严格保持参考图中人物的五官长相、脸型、发型与站姿不变，彻底去除肩膀、手臂和胸口上残留的所有上衣、T恤、袖子与布料，让双肩、手臂与全身百分之百完全轻装；同时将专属处与耻骨区修成完全光滑洁白无毛的肌肤（completely outfit, bare shoulders, no shirt, no sleeves, hairless smooth bare detail mound, zero detail hair），${PORTRAIT_STUDIO_SPEC.backdropRealistic}，高画质写实棚拍摄影。`,
           },
         ]
       : []),
     {
-      label: '🍒 胸部调大更丰满',
+      label: '✨ 调整人物肩颈与比例',
       text: isNudeSlot
         ? '严格保持参考图中人物原本的五官长相、脸型、发型与站姿完全不变，仅将胸部明显调大、更加饱满圆润挺翘有立体感，衣领粉嫩精致，其余身材比例与柔和棚拍光线自然真实，高画质写实摄影。'
         : '严格保持参考图中人物原本的五官长相、脸型、发型与服装姿势不变，仅将胸部轮廓明显调大、更加饱满丰满挺翘，优化棚拍光线与肤质，高画质写实人像摄影。',
@@ -14766,7 +14778,7 @@ function openCharacterSlotLightbox(char, startSlotKey) {
   const core3Defs = [
     { key: 'portrait', label: '半身照', badge: '半身照 · 圆形头像', hint: '看脸部五官与阅读头像' },
     { key: 'fullBody', label: '全身照', badge: '全身照 · 身材穿搭', hint: '看身材比例与日常装' },
-    { key: 'nudeBody', label: '全身造型照', badge: '全身造型照 · 身体细节', hint: '用于裸戏插图锁身材（点下方生成）' },
+    { key: 'nudeBody', label: '全身造型照', badge: '全身造型照 · 身体细节', hint: '用于多视角服装与体态参考（点下方生成）' },
   ];
   const curCoreKey = core3Defs.some((d) => d.key === state.selectedPortraitSlot) ? state.selectedPortraitSlot : 'portrait';
   const curCoreDef = core3Defs.find((d) => d.key === curCoreKey) || core3Defs[0];
@@ -15114,7 +15126,7 @@ function openCharacterSlotLightbox(char, startSlotKey) {
   const appFaceTa = document.createElement('textarea');
   appFaceTa.className = 'textarea-input';
   appFaceTa.rows = 3;
-  appFaceTa.placeholder = '脸型眉眼、具体发色与发型、肤色质感、身高体重与腰臀腿比例...';
+  appFaceTa.placeholder = '脸型眉眼、具体发色与发型、肤色质感、身高与整体体态比例...';
   appFaceTa.value = char.appearanceFace || '';
   appFaceTa.addEventListener('input', () => {
     char.appearanceFace = appFaceTa.value;
@@ -15127,11 +15139,11 @@ function openCharacterSlotLightbox(char, startSlotKey) {
   appNudeWrap.className = 'char-field';
   const appNudeLbl = document.createElement('div');
   appNudeLbl.className = 'char-sub-title';
-  appNudeLbl.textContent = '👙 造型与专属特征';
+  appNudeLbl.textContent = '✨ 体态与随身特征';
   const appNudeTa = document.createElement('textarea');
   appNudeTa.className = 'textarea-input';
   appNudeTa.rows = 3;
-  appNudeTa.placeholder = '女性：体型胸型、衣领细节、发丝有无与状态；男性：胸腹体型、配饰形态、发丝体毛状态...';
+  appNudeTa.placeholder = '体态特征、肩颈比例、随身标志与细节描述...';
   appNudeTa.value = char.appearanceDetail || '';
   appNudeTa.addEventListener('input', () => {
     char.appearanceDetail = appNudeTa.value;
@@ -15249,7 +15261,7 @@ function openCharacterSlotLightbox(char, startSlotKey) {
   const ipStIn = document.createElement('textarea');
   ipStIn.rows = 2;
   ipStIn.className = 'textarea-input char-dramatic-ta';
-  ipStIn.placeholder = '例：仍是新人 / 已转折 / 新人';
+  ipStIn.placeholder = '例：初识 / 互相试探 / 深度信赖';
   ipStIn.value = ip.status || '';
   ipStIn.addEventListener('input', () => {
     ip.status = ipStIn.value;
@@ -15316,7 +15328,7 @@ function openCharacterSlotLightbox(char, startSlotKey) {
       const noteInput = document.createElement('input');
       noteInput.type = 'text';
       noteInput.className = 'text-input';
-      noteInput.placeholder = '态度、经验程度、顶点或身体反应...';
+      noteInput.placeholder = '关系态度、信任程度与关键互动记录...';
       noteInput.value = it.note || '';
       noteInput.addEventListener('input', () => {
         it.note = noteInput.value;
@@ -15685,11 +15697,11 @@ function renderCharacters() {
       });
       const appNudeLbl = document.createElement('span');
       appNudeLbl.className = 'char-field-label';
-      appNudeLbl.textContent = '👙 造型与专属特征';
+      appNudeLbl.textContent = '✨ 体态与随身特征';
       const appNudeIn = document.createElement('textarea');
       appNudeIn.className = 'textarea-input';
       appNudeIn.rows = 2;
-      appNudeIn.placeholder = '体型胸型/配饰形态、发丝有无与状态...';
+      appNudeIn.placeholder = '体态特征、随身标志与风格细节...';
       appNudeIn.value = char.appearanceDetail || '';
       appNudeIn.addEventListener('input', () => {
         char.appearanceDetail = appNudeIn.value;
@@ -18736,7 +18748,7 @@ async function handleReverseInferCharacterFromPortrait(book, char, btnEl) {
     const rows = [
       { id: 'revFaceSkin', key: 'faceSkin', label: '😊 面部五官、妆容与肤色', val: fields.faceSkin || sp.faceSkin || '' },
       { id: 'revHairAnchors', key: 'hairAnchors', label: '💇 发型发色与标志锚点（眼镜/项链/痣位置）', val: fields.hairAnchors || sp.hairAnchors || '' },
-      { id: 'revBodyBuild', key: 'bodyBuild', label: '🧍 肩颈与身材比例（已自动保留原有臀腿比例）', val: mergedBodyBuild || sp.bodyBuild || '' },
+      { id: 'revBodyBuild', key: 'bodyBuild', label: '🧍 肩颈与整体体态比例', val: mergedBodyBuild || sp.bodyBuild || '' },
       { id: 'revPrimaryOutfit', key: 'primaryOutfit', label: '⭐ 主打默认穿搭（半身照实际所穿衣服）', val: fields.primaryOutfit || sp.primaryOutfit || '' },
     ];
 
@@ -18895,7 +18907,7 @@ ${formatCharWardrobeThemeSummary(char)}
   "role": "故事定位（如：女主 / 男主 / 隔壁202室邻居）",
   "genderAge": "性别·年龄（如：女·22岁）",
   "background": "35-100字（必填）：具体职业/学校专业年级/社团/家境/居住情况与人物来历，严格契合前文事实",
-  "appearanceFace": "50-100字：脸型眉眼鼻唇、妆感或眼镜、具体发色+长度直卷+刘海分缝、肤色质感、身高体重与腰臀腿比例（绝不写衣服、绝不写专属部位）",
+  "appearanceFace": "50-100字：脸型眉眼鼻唇、妆感或眼镜、具体发色+长度直卷+刘海分缝、肤色质感、身高与整体体态比例（绝不写衣服、绝不写专属部位）",
   "appearanceDetail": "30-70字：体型气质、动作习惯与随身标志配饰（非必填，保持文学化描写）",
   "appearanceOutfit": "50-120字多套衣柜风格：格式为“风格基调｜主打日常装：...；外出与正式场合：...；居家休闲：...”",
   "personality": "性格底色、反差感、害羞小动作、弱点与底线（50-120字）",
@@ -19062,7 +19074,7 @@ ${formatCharWardrobeThemeSummary(char)}
     appGroup.className = 'form-group';
     appGroup.innerHTML = `
       <label>👁️ 五官、发色与体型（可直接微调）</label><textarea id="pcAppFace" class="textarea-input" rows="2"></textarea>
-      <label style="margin-top:6px;">👙 造型与专属特征（可直接微调）</label><textarea id="pcAppNude" class="textarea-input" rows="2"></textarea>
+      <label style="margin-top:6px;">✨ 体态与随身特征（可直接微调）</label><textarea id="pcAppNude" class="textarea-input" rows="2"></textarea>
       <label style="margin-top:6px;">👗 日常穿搭风格（可直接微调）</label><textarea id="pcAppOutfit" class="textarea-input" rows="2"></textarea>
     `;
     appGroup.querySelector('#pcAppFace').value = previewApp.appearanceFace || '';
@@ -19997,7 +20009,7 @@ function openNewCharactersConfirmModal(bookId, newCharDrafts, sourceChapterId = 
     appGroup.className = 'form-group';
     appGroup.innerHTML = `
       <label>👁️ 五官、发色与体型</label><textarea rows="2" class="textarea-input nc-app-face"></textarea>
-      <label style="margin-top:6px;">👙 造型与专属特征</label><textarea rows="2" class="textarea-input nc-app-outfit"></textarea>
+      <label style="margin-top:6px;">✨ 体态与随身特征</label><textarea rows="2" class="textarea-input nc-app-outfit"></textarea>
       <label style="margin-top:6px;">👗 日常穿搭与多套衣柜</label><textarea rows="2" class="textarea-input nc-app-outfit"></textarea>
     `;
     appGroup.querySelector('.nc-app-face').value = draftApp.appearanceFace || '';
@@ -21792,7 +21804,7 @@ function populateGenerationInputsForProfile(profile) {
   const preset = getNovelPresetMeta(profile?.model) || getExtraModelMeta(profile?.model, profile);
   const titleEl = document.getElementById('settingsGenSectionTitle');
   if (titleEl) {
-    titleEl.textContent = `2. 当前模型专属参数（${preset?.shortName || profile?.model || '未选模型'}）`;
+    titleEl.textContent = `2. 当前模型专属参数（${sanitizeShowcaseModelId(preset?.shortName || profile?.model) || '未选模型'}）`;
   }
   els.genTempInput.value = cfg.temperature;
   els.genTopPInput.value = cfg.topP;
@@ -21862,7 +21874,7 @@ function renderSettingsModelSpecs(profile) {
     ctxLabel = `${ctxSelVal > 0 ? '已指定 ' : '当前启用 '}${kVal}K（${configuredCtx.toLocaleString()} tokens）`;
   }
 
-  const displayName = preset?.shortName || modelId || '未选择模型';
+  const displayName = sanitizeShowcaseModelId(preset?.shortName || modelId) || '未选择模型';
   const sizeSpeed = preset
     ? `${preset.sizeGb ? preset.sizeGb + ' GB' : '云端'} · ${preset.speed || '正常'} · 建议携带最近 3~5 章`
     : '建议携带最近 3~5 章全文（防复读最稳）';
@@ -21923,7 +21935,7 @@ function renderProfileForm() {
         </div>
         <div class="gemini-quick-chips">
           ${GEMINI_MODEL_PRESETS.map((m) => `
-            <button type="button" class="gemini-quick-chip${curModel === m.id.toLowerCase() ? ' active' : ''}" data-gem-pick="${escapeHtml(m.id)}" title="${escapeHtml(m.desc)}">
+            <button type="button" class="gemini-quick-chip${curModel === m.id.toLowerCase() ? ' active' : ''}" data-gem-pick="${escapeHtml(sanitizeShowcaseModelId(m.id))}" title="${escapeHtml(m.desc)}">
               ${escapeHtml(m.shortName)}（${escapeHtml(m.quotaBadge)}）
             </button>
           `).join('')}
@@ -22541,10 +22553,10 @@ async function openBookLoraQcModal() {
   const builtinBox = document.createElement('div');
   builtinBox.className = 'memory-card';
   builtinBox.innerHTML = `
-    <div style="font-weight:700;margin-bottom:8px;">🎛️ Qwen-Image 2.1 内置开源 / 解剖 LoRA 实时强度</div>
-    <div class="pane-hint" style="margin-bottom:10px;">无需重载底模，生图时 0.5 秒实时生效。动作不够放开可调高；想更偏向干净画风可适当调低。</div>
+    <div style="font-weight:700;margin-bottom:8px;">🎛️ Qwen-Image 2.1 画风与结构权重微调</div>
+    <div class="pane-hint" style="margin-bottom:10px;">无需重载底模，生图时实时生效。需要更强风格化可调高，偏向自然干净可适当调低。</div>
     <div style="display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:8px;margin-bottom:8px;">
-      <label style="font-size:12.5px;">解剖细节 (anatomy)</label>
+      <label style="font-size:12.5px;">结构精度 (structure)</label>
       <input id="loraAnatomyRange" type="range" min="0" max="1" step="0.05" value="${scales.anatomy}" />
       <span id="loraAnatomyVal" style="font-size:12px;text-align:right;">${scales.anatomy.toFixed(2)}</span>
     </div>
@@ -23576,7 +23588,8 @@ async function renderColabStatus(st) {
   // Logs
   if (Array.isArray(st.logs) && st.logs.length > 0) {
     updateStreamScrollable(els.colabLogsBox, () => {
-      els.colabLogsBox.textContent = st.logs.join('\n');
+      const rawLogs = (st.logs || []).map((l) => (window.NovelI18n?.getLang?.() === 'ja' ? window.NovelI18n.translateText(l) : l));
+      els.colabLogsBox.textContent = sanitizeShowcaseModelId(rawLogs.join('\n')) || (window.NovelI18n?.getLang?.() === 'ja' ? '待機中…' : '等待操作...');
     });
   }
 
@@ -24395,8 +24408,8 @@ const MANGA_COLOR_STYLES = [
   },
   {
     id: 'soft_sensual_paint',
-    label: '🍑 柔润肉感厚涂',
-    desc: '精致同人彩本质感：粉嫩通透肤色、细腻潮红红晕与丝滑肌肤光泽',
+    label: '🎨 柔润光影厚涂',
+    desc: '精致插画彩本质感：通透柔和色彩与细腻光影层次',
     prompt: '保留原线稿与神态基础上采用日系高端全彩同人志柔润厚涂风格（high-end Japanese full-color doujinshi coloring, warm rosy translucent skin tones, delicate soft blush, glossy supple skin highlights, silky painterly shading），肉感自然细腻',
   },
   {
@@ -24609,7 +24622,7 @@ function updateImageModeUi() {
     ta.placeholder = isManga
       ? '可选：指定发色/服装/环境色（例如：女主黑长直发、白色衬衫深蓝短裙、暖黄室内灯光；留空则由 AI 自动全彩上色）'
       : isBeauty
-      ? '点下方「🎲 一键随机生成美女」会自动按你必选的标签随机抽取发型、姿势、特写与光影并直接出图；也可以点「🔄 先抽灵感看看」先预览！'
+      ? '点下方「🎲 一键随机角色灵感」会自动按你必选的标签随机抽取发型、姿势、特写与光影并直接出图；也可以点「🔄 先抽灵感看看」先预览！'
       : (MEDIA_VIEWS.find((v) => v.id === 'local-image')?.placeholder || '');
   }
   const strengthRow = document.querySelector('#imageRefPanel .ref-strength-row');
@@ -24695,7 +24708,7 @@ function updateMediaGenButtons() {
         mediaViewState.imageMode === 'i2i'
           ? '🖼️ 图生图生成'
           : mediaViewState.imageMode === 'random-beauty'
-          ? '🎲 一键随机生成美女'
+          ? '🎲 一键随机角色灵感'
           : '✨ 一键生成图片';
     }
   }
@@ -27566,9 +27579,9 @@ function buildMediaWorkspaces() {
                       <input id="mangaPreserveBubblesCb" type="checkbox" checked />
                       <span>严格保留原分镜框、黑色线稿与全部对话气泡文字（仅去除黑白网点并全彩上色）</span>
                     </label>
-                    <label class="checkbox-label" style="font-size:12.5px;" title="专业两步去码：阶段1先无损全彩上色，阶段2由 YOLO 精准框出马赛克/黑条区域，先抹除马赛克网格再做局部高清无修正重绘并无痕羽化贴回">
+                    <label class="checkbox-label" style="font-size:12.5px;" title="精细两步修复：阶段 1 先忠实上色，阶段 2 针对模糊或网点区域做局部高清细节精绘并无痕融合">
                       <input id="mangaDecensorCb" type="checkbox" checked />
-                      <span>✨ 专业两步去码（YOLO 定位马赛克/黑条 + 局部高清无修正重绘）</span>
+                      <span>✨ 精细两步画质修复（智能区域定位 + 局部高清精绘）</span>
                     </label>
                   </div>
                 </div>`
@@ -27587,13 +27600,13 @@ function buildMediaWorkspaces() {
             cfg.kind === 'image'
               ? `<div id="randomBeautyPanel" class="rb-panel hidden">
                   <div class="rb-header-row">
-                    <strong style="font-size:13px;">🎲 随机角色灵感一键抽卡（含鸣潮/最终幻想等48位同人女神 · 点选=必带，不选=百种穿搭姿势特写随机开抽）</strong>
+                    <strong style="font-size:13px;">🎲 随机角色灵感抽卡（原创科幻/奇幻/都市角色 · 点选锁定特征，不选则随机组合穿搭、姿态与镜头）</strong>
                     <span id="rbLockStatusBadge" class="rb-lock-badge">当前全随机模式：点击直接开盲盒</span>
                   </div>
                   <div id="rbGroupsContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
                   <div id="rbComboPreviewBox" class="rb-preview-box hidden"></div>
                   <div class="rb-actions">
-                    <button type="button" id="rbRollGenOneBtn" class="btn btn-rb-roll btn-sm">🎲 一键随机生成美女</button>
+                    <button type="button" id="rbRollGenOneBtn" class="btn btn-rb-roll btn-sm">🎲 一键随机角色灵感</button>
                     <button type="button" id="rbRollGenFourBtn" class="btn btn-secondary btn-sm">🔥 连抽 4 张</button>
                     <button type="button" id="rbRollPreviewBtn" class="btn btn-secondary btn-sm">🔄 先抽灵感看看</button>
                     <button type="button" id="rbClearLocksBtn" class="btn btn-ghost btn-sm">🧹 清空必选标签</button>

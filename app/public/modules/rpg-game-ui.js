@@ -1711,7 +1711,7 @@
             <div class="rpg-form-grid-2">
               <div class="rpg-form-row">
                 <label>你扮演的主角名（自动替换 {{user}}）</label>
-                <input id="rpgLibPlayerName" class="text-input" value="我" />
+                <input id="rpgLibPlayerName" class="text-input" value="${window.NovelI18n?.getLang?.() === 'ja' ? '主人公' : '我'}" />
               </div>
               <div class="rpg-form-row">
                 <label>存档名称</label>
@@ -1853,7 +1853,7 @@
             <div class="rpg-form-row">
               <label>剧情起点状态</label>
               <select id="rpgBookStateOrigin" class="select-input">
-                <option value="initial" selected>🌱 第1章初始清纯设定（推荐重新攻略）</option>
+                <option value="initial" selected>🌱 第1章初始设定（推荐从头体验）</option>
                 <option value="current">🔥 当前最新进度设定</option>
               </select>
             </div>
@@ -2002,7 +2002,7 @@
               <div class="rpg-form-grid-2">
                 <div class="rpg-form-row">
                   <label>你扮演的主角名（替换 {{user}}）</label>
-                  <input id="rpgCardPlayerName" class="text-input" value="我" />
+                  <input id="rpgCardPlayerName" class="text-input" value="${window.NovelI18n?.getLang?.() === 'ja' ? '主人公' : '我'}" />
                 </div>
                 <div class="rpg-form-row">
                   <label>存档名称</label>
@@ -2035,11 +2035,11 @@
         <div class="rpg-form-grid-2">
           <div class="rpg-form-row">
             <label>剧本 / 存档名称</label>
-            <input id="rpgCustomTitle" class="text-input" placeholder="例如：合租公寓恋爱模拟 / 异世界剧场" />
+            <input id="rpgCustomTitle" class="text-input" placeholder="例如：星际侦探悬疑 / 东方奇幻冒险" />
           </div>
           <div class="rpg-form-row">
             <label>你扮演的主角名</label>
-            <input id="rpgCustomPlayer" class="text-input" value="我" />
+            <input id="rpgCustomPlayer" class="text-input" value="${window.NovelI18n?.getLang?.() === 'ja' ? '主人公' : '我'}" />
           </div>
         </div>
         <div class="rpg-form-row">
